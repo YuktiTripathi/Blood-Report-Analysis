@@ -1,0 +1,85 @@
+{
+ "status": "DRAFT. A doctor must approve every line before launch. Values outside these limits put the report in doctor-first mode.",
+ "approved_by": null,
+ "approved_on": null,
+ "limits": [
+  {
+   "key": "bilt",
+   "below": null,
+   "above": 3,
+   "unit": "mg/dL"
+  },
+  {
+   "key": "alb",
+   "below": 2.5,
+   "above": null,
+   "unit": "g/dL"
+  },
+  {
+   "key": "na",
+   "below": 130,
+   "above": 149.9,
+   "unit": "mmol/L"
+  },
+  {
+   "key": "k",
+   "below": 3,
+   "above": 6,
+   "unit": "mmol/L"
+  },
+  {
+   "key": "hb",
+   "below": 8,
+   "above": null,
+   "unit": "g/dL"
+  },
+  {
+   "key": "plt",
+   "below": 50,
+   "above": null,
+   "unit": "10^3/uL"
+  },
+  {
+   "key": "fbs",
+   "below": 54,
+   "above": 250,
+   "unit": "mg/dL"
+  },
+  {
+   "key": "ca",
+   "below": 7.5,
+   "above": 12,
+   "unit": "mg/dL"
+  },
+  {
+   "key": "creat",
+   "below": null,
+   "above": 2,
+   "unit": "mg/dL"
+  },
+  {
+   "key": "wbc",
+   "below": 2,
+   "above": 20,
+   "unit": "10^3/uL"
+  },
+  {
+   "key": "alt",
+   "below": null,
+   "above": 350,
+   "unit": "U/L"
+  },
+  {
+   "key": "ast",
+   "below": null,
+   "above": 350,
+   "unit": "U/L"
+  },
+  {
+   "key": "t4",
+   "below": 2.5,
+   "above": null,
+   "unit": "ug/dL"
+  }
+ ]
+}
