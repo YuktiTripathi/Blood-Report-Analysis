@@ -10,7 +10,7 @@ Upload a lab report and get **The BloodBoard**: every result on one page, explai
 PDF or photo
   1. Read          text pages give exact words, picture pages go to Tesseract. Every word keeps its position.
   2. Rows          name, value, unit, range, flag, section and page, exactly as printed. Never through markdown.
-  3. Normalise     match the name to one of 119 biomarkers, convert units for our checks, pick the lab's own range
+  3. Normalise     match the name to one of 120 biomarkers, convert units for our checks, pick the lab's own range
   4. Rules         low or high, related results, sums that must agree, "see a doctor first"
   5. Advice        borderline results, a thali, and an action plan with goals. Fixed rules, no model
   6. MedGemma      answers questions, using checked results and the medical library only
@@ -38,9 +38,11 @@ PDF or photo
 | Part | Where the decision is made |
 |---|---|
 | Borderline: in range, but within 10% of the lab's limit | `advice.near` |
-| Cards for each body part | statuses and stories from `rules.py`, words in `web/more.js` |
+| Cards for each body part | statuses and stories from `rules.py`, words in `web/components/bloodboard/board/more.js` |
 | The thali: 39 foods scored against this person's results, for three diets | `advice.thali`, foods in `data/food.json` |
 | Your Immediate Action Plan: up to three goals, the lab's own limit to aim for, two steps each | `advice.goals`, steps in `data/plan.json` |
+| Bio-AI questionnaire and measurements, with the real answer keys | `FORM` in `web/components/bloodboard/board/more.js`. The answers stay in the browser, only four habits go to the engine, and they are not saved |
+| Health risks Bio-AI scores, with PCOS for women | `NINE` in the same file |
 | One doctor line, only for results that give a reason | `advice.doctor_reasons` |
 | Ask CURA: permission first, then 4 free questions per report (`FREE_QUESTIONS`) | `main.ask`. The engine keeps the count |
 
@@ -62,6 +64,10 @@ The page only draws these. To change a food, a goal or a step, edit the JSON fil
 
 ## Run it
 
+Two parts run side by side: the Python engine, and the page, which is a **Next.js** app.
+
+### 1. The engine
+
 Needs Python 3.11 or newer and Tesseract (`apt install tesseract-ocr` or `brew install tesseract`).
 
 ```bash
@@ -71,7 +77,21 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000
+The engine answers on http://localhost:8000. A list of its calls is at `/docs`.
+
+### 2. The page
+
+Needs Node 20.9 or newer. In a second terminal:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:3000
+
+The page sends every `/api` call to the engine. If the engine runs somewhere else, set `ENGINE_URL` (see `web/.env.example`). It is read when you build, so set it before `npm run build`. The two samples open without the engine. Uploads need it.
 
 ### Connect MedGemma 2 E4B (optional)
 
@@ -98,12 +118,40 @@ python -m app.names add "vitamin b 12 level" b12      # a person approves the ma
 | `backend/app/rules.py` | Step 4 |
 | `backend/app/advice.py` | Step 5: borderline, thali, action plan |
 | `backend/app/explain.py` | Steps 6 and 7 |
-| `backend/app/data/registry.json` | 119 biomarkers: canonical ID, names, unit, believable limits |
+| `backend/app/data/registry.json` | 120 biomarkers: canonical ID, names, unit, believable limits |
 | `backend/app/data/doctor_first.json` | Draft urgent limits. **A doctor must approve these** |
 | `backend/app/data/food.json` | Draft foods for the thali. **A doctor or dietitian must approve these** |
 | `backend/app/data/plan.json` | Draft goals and steps. **A doctor must approve these** |
 | `backend/app/data/library.json` | Explanations, from the CURA medical library 2.3 |
-| `web/` | The BloodBoard |
+| `backend/app/data/samples.json` | The two sample reports, names removed |
+| `web/components/bloodboard/BloodBoard.jsx` | The BloodBoard, as one React component |
+| `web/components/bloodboard/screens/` | One file for each screen |
+| `web/components/bloodboard/board/` | What fills the screens: cards, thali, plan, questions, chat, drops and the living body |
+| `web/components/bloodboard/bloodboard.css` | All styles. Every rule starts with `.bloodboard` |
+| `web/components/bloodboard/data/` | Copies of the engine's data. Do not edit them, run `npm run sync` |
+| `web/public/bloodboard/` | Pictures and fonts |
+
+## Put it in the SuperShyft website
+
+The website is a Next.js project too, so nothing needs to be rebuilt:
+
+1. Copy `web/components/bloodboard/` into the website's components folder
+2. Copy `web/public/bloodboard/` into the website's `public/` folder
+3. Add the `rewrites` and the upload limit from `web/next.config.mjs` to the website's config, with `ENGINE_URL` set to where the engine runs. If the website already uses `/api`, pick another path and pass it: `<BloodBoard api="/bloodboard-api" />`
+4. Add a page:
+
+```jsx
+// app/bloodboard/page.jsx
+import BloodBoard from "../../components/bloodboard/BloodBoard";
+
+export default function Page() {
+  return <BloodBoard />;
+}
+```
+
+It uses the App Router and plain JavaScript, and needs no extra packages. The styles only touch The BloodBoard, so the rest of the website does not change. Because the styles are imported inside a component, an older Pages Router project must import `bloodboard.css` in `pages/_app.js` instead.
+
+How it is built: React puts the screens on the page once, and the code in `board/` fills and updates them. It cleans up after itself when a person moves to another page.
 
 ## Tests
 

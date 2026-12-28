@@ -1,18 +1,16 @@
-"""The API, and the page. One file goes in, checked results come out."""
+"""The API. One file goes in, checked results come out. The page is a Next.js app in web/."""
 from __future__ import annotations
-import json, logging, re
+import json, logging
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from threading import Lock
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import Response
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from . import advice, explain, rules, store, summary_pdf
 from .normalise import DATA, REG, combine
 from .read import NotReadable, read_file
 
-app = FastAPI(title="Blood report analysis"); POOL = ThreadPoolExecutor(2); MB = 20; WEB = Path(__file__).parents[2] / "web"; log = logging.getLogger("bloodboard")
+app = FastAPI(title="Blood report analysis"); POOL = ThreadPoolExecutor(2); MB = 20; log = logging.getLogger("bloodboard")
 WHY = {"password": "This PDF has a password. Open it with the password your lab sent, save a copy without it, and upload that copy.", "damaged": "This PDF could not be opened. Try downloading it from your lab again.", "too_long": "This PDF has more than 60 pages. Please upload only the lab report.", "type": "Choose a PDF, or a clear photo of the report.", "empty": "We could not find lab results in this file. If it is a photo, take it in good light with the page flat."}
 
 def analyse(data: bytes, progress=lambda a, b: None) -> tuple[dict, dict, list]:
@@ -74,7 +72,7 @@ def row(id_: str, key: str):
 
 class Answers(BaseModel): answers: dict[str, str] = Field(default_factory=dict, max_length=20)
 def sample(key: str) -> dict:
-    for r in json.loads(re.search(r"const REPORTS = (.*);", (WEB / "samples.js").read_text("utf8"), re.S)[1]):
+    for r in json.loads((DATA / "samples.json").read_text("utf8")):
         if r["key"] == key: return r["view"]
     raise HTTPException(404, "There is no such sample.")
 @app.post("/api/reports/{id_}/advice")
@@ -103,10 +101,5 @@ def ask(id_: str, q: Question):
 @app.get("/api/reports/{id_}/summary.pdf")
 def pdf(id_: str): return Response(summary_pdf.make(view(id_, ready(id_))), media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="bloodboard-summary.pdf"', "Cache-Control": "no-store"})
 
-# The page uses the same registry and library as the engine, so the two can never drift apart
-JS = "// Made by the server from backend/app/data\n"
-@app.get("/registry.js")
-def registry_js(): return Response(JS + "const TESTS = " + json.dumps([{k: r.get(k) for k in ("key", "name", "short", "system", "specimen", "kind", "names")} for r in REG], ensure_ascii=False) + ";", media_type="text/javascript")
-@app.get("/library.js")
-def library_js(): return Response(JS + "const C = " + json.dumps(explain.LIB, ensure_ascii=False) + ";", media_type="text/javascript")
-if WEB.exists(): app.mount("/", StaticFiles(directory=WEB, html=True))
+@app.get("/")
+def hello(): return {"app": "Blood report analysis", "page": "The page is the Next.js app in web/", "api": "/docs"}

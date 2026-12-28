@@ -60,7 +60,7 @@ def thali(by: dict, diet: str, answers: dict) -> dict:
     N, flags = needs(by); order = sorted(N, key=lambda k: -N[k]["weight"])
     total = lambda helps: sum(N[k]["weight"] * v for k, v in helps.items() if k in N)
     clash = lambda f: any(flags.get(c) or N.get(c, {}).get("weight", 0) >= .45 for c in f["leave_out_for"])
-    show = lambda f: {"name": f["name"], "icon": f["icon"], "why": f["why"], "score": round(total(f["helps"]), 3), "helps": sorted([k for k in order if f["helps"].get(k, 0) >= 1], key=lambda k: -N[k]["weight"] * f["helps"][k]), "base": not f["helps"]}
+    show = lambda f: {"name": f["name"], "icon": f["icon"], "why": f["why"], "with": f.get("also"), "score": round(total(f["helps"]), 3), "helps": sorted([k for k in order if f["helps"].get(k, 0) >= 1], key=lambda k: -N[k]["weight"] * f["helps"][k]), "base": not f["helps"]}
     bowls = []
     for b in FOOD["bowls"]:
         if b["id"] == "egg" and diet == "veg": continue
@@ -70,7 +70,8 @@ def thali(by: dict, diet: str, answers: dict) -> dict:
         bowls.append({**b, "pick": first, "also": [f for f in (good or foods) if f is not first][:2], "score": first["score"] if good else 0})
     # Their own answers push the habits they told us about up the list
     said = {"junk": {"high": 1.6, "mid": 1.25}.get(answers.get("junk"), 1), "chai": {"lots": 1.6, "some": 1.3, "no": .3}.get(answers.get("chai"), 1), "subs": {"drink": 1.6, "both": 1.6, "no": 0}.get(answers.get("subs"), 1)}
-    less = [{"name": g["name"], "said": said.get(g["habit"], 1) > 1, "score": round(total(g["for"]) * said.get(g["habit"], 1), 3), "helps": [k for k in order if g["for"].get(k, 0) >= 1][:2]} for g in FOOD["go_easy"] if not g["diet"] or g["diet"] == diet]
+    chai_shown = any(b["id"] == "drink" and b["pick"]["icon"] == "chai" for b in bowls)  # the thali already says it, so it is not repeated below
+    less = [{"name": g["name"], "said": said.get(g["habit"], 1) > 1, "score": round(total(g["for"]) * said.get(g["habit"], 1), 3), "helps": [k for k in order if g["for"].get(k, 0) >= 1][:2]} for g in FOOD["go_easy"] if (not g["diet"] or g["diet"] == diet) and not (g["habit"] == "chai" and chai_shown)]
     less = sorted([g for g in less if g["score"] > .4], key=lambda g: -g["score"])[:4] or [{"name": g["name"], "said": False, "score": 0, "helps": []} for g in FOOD["go_easy"][-2:]]
     return {"needs": [{"id": k, "name": NEEDS[k], "weight": round(N[k]["weight"], 3), "borderline": N[k]["weight"] < 1, "from": N[k]["from"]} for k in order], "bowls": bowls, "go_easy": less}
 

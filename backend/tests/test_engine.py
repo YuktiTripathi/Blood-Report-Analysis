@@ -13,10 +13,10 @@ HEAD = ["Test Name", "Result", "Unit", "Bio. Ref. Interval", "Method"]; COL = [4
 def test_every_registry_name_reaches_its_own_biomarker():
     for r in REG:
         for n in r["names"]: assert match(n, r["specimen"])[0] == r["key"], n
-    assert len(REG) == 119 and len({r["key"] for r in REG}) == 119
+    assert len(REG) == 120 and len({r["key"] for r in REG}) == 120
 
 @pytest.mark.parametrize("chunk", range(4))
-def test_all_119_are_read_from_a_pdf(chunk):
+def test_all_120_are_read_from_a_pdf(chunk):
     blood = [r for r in REG if r["specimen"] == "blood" and r["kind"] == "number"][chunk::4]; urine = [r for r in REG if r["specimen"] == "urine"][chunk::4]; rows, want = [], {}
     for r in blood + ["Urine Routine"] + urine:
         if isinstance(r, str): rows.append(r); continue
