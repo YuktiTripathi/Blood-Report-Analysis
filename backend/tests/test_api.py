@@ -16,7 +16,7 @@ def test_whole_journey(web):
     i, v = send(web, pdf([("Haemoglobin", "10.1", "g/dL", "12 - 15"), ("HbA1c", "49", "%", "4.0 - 5.6"), ("Urea", "20", "mg/dL", "15 - 40")], [40, 230, 300, 380], ["Test Name", "Result", "Unit", "Range"])); assert v["state"] == "ready" and v["ask"] == ["hba1c"]
     assert web.post(f"/api/reports/{i}/check", json={"key": "hba1c", "value": "abc"}).status_code == 422
     assert web.post(f"/api/reports/{i}/check", json={"key": "hba1c", "value": "4.9"}).json()["ask"] == []
-    p = web.get(f"/api/reports/{i}/summary.pdf"); assert p.content[:4] == b"%PDF"; assert web.post(f"/api/reports/{i}/ask", json={"question": "hello"}).json()["mode"] == "rules"
+    p = web.get(f"/api/reports/{i}/summary.pdf"); assert p.content[:4] == b"%PDF"; assert web.post(f"/api/reports/{i}/ask", json={"question": "hello", "consent": True}).json()["mode"] == "rules"
     assert b"TEST PERSON" not in store.PATH.read_bytes()
     assert web.delete(f"/api/reports/{i}").status_code == 204 and web.get(f"/api/reports/{i}").status_code == 404
 def test_bad_files(web):
@@ -24,3 +24,18 @@ def test_bad_files(web):
 def test_reports_expire(web, monkeypatch):
     i, _ = send(web, pdf([("Urea", "20", "mg/dL", "15 - 40")] * 1, [40, 230, 300, 380], ["Test Name", "Result", "Unit", "Range"])); monkeypatch.setattr(store, "HOURS", 0); assert web.get(f"/api/reports/{i}").status_code == 404
 def test_page_data_comes_from_the_engine(web): assert "const TESTS" in web.get("/registry.js").text and "const C" in web.get("/library.js").text and web.get("/").status_code == 200
+
+CHAT = [("Haemoglobin", "10.1", "g/dL", "12 - 15"), ("Vitamin B12", "150", "pg/mL", "211 - 911"), ("Urea", "20", "mg/dL", "15 - 40")]
+def test_four_free_questions(web):
+    i, v = send(web, pdf(CHAT, [40, 230, 300, 380], ["Test Name", "Result", "Unit", "Range"])); assert v["free_questions"] == 4 and v["asked"] == 0
+    ask = lambda q, ok=True: web.post(f"/api/reports/{i}/ask", json={"question": q, "consent": ok}).json()
+    assert ask("what about iron", False)["mode"] == "consent"; assert ask("I have chest pain", False)["why"] == "emergency"; assert ask("banana rocket")["counts"] is False  # none of these use up a question
+    assert [ask(q)["left"] for q in ("what is my haemoglobin", "b12?", "what should I eat", "is this urgent")] == [3, 2, 1, 0]
+    assert ask("what about urea")["mode"] == "limit" and ask("chest pain")["mode"] == "rules" and web.get(f"/api/reports/{i}").json()["asked"] == 4  # an emergency is answered even after the limit
+def test_lifestyle_answers_change_the_advice_and_are_not_saved(web):
+    i, v = send(web, pdf(CHAT, [40, 230, 300, 380], ["Test Name", "Result", "Unit", "Range"])); a = web.post(f"/api/reports/{i}/advice", json={"answers": {"chai": "lots", "move": "<b>"}}).json()
+    assert a["thali"]["veg"]["go_easy"][0]["said"] and not v["advice"]["thali"]["veg"]["go_easy"][0]["said"]; assert b"lots" not in store.PATH.read_bytes()
+    assert web.post("/api/samples/a/advice", json={"answers": {}}).json()["goals"] and web.post("/api/samples/zz/advice", json={"answers": {}}).status_code == 404
+def test_samples_match_the_engine():
+    from app import advice; from app.main import sample
+    for k in "ab": assert sample(k)["advice"] == advice.advise(sample(k)), "run tools/make_samples.py again"

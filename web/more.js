@@ -45,7 +45,7 @@ const icon = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 48 48" aria-hidde
 
 // Each story: line, picture, what it can lead to over time, what helps. Draft wording for clinical review.
 const T = {
- iron:{ ic:"drop", name:"Iron", h:"Your iron is running low", say:"Iron carries oxygen in your red cells. Yours are travelling with too little of it.",
+ iron:{ ic:"drop", name:"Iron", why:["Too little iron in food","Tea or coffee with meals","Losing blood, such as heavy periods","Needing more, as in pregnancy"], h:"Your iron is running low", say:"Iron helps your red cells carry oxygen around your body. You have less of it than you need, so you may tire sooner.",
   risk:[["battery","Tired more often","Less oxygen for the same effort"],["stairs","Breathless on stairs","Your heart works harder"],["hair","More hair fall","Hair feels it early"],["focus","Harder to focus","Low iron can slow you down"]],
   help:[["bowl","Rajma or chana with lemon","Vitamin C helps iron get in"],["chai","Chai an hour after food","Tea with meals blocks iron"],["leaf","Palak, methi, bajra","Add one every day"],["doctor","Find out why it is low","Ask before taking iron tablets"]],
   know:"Cooking in an iron kadhai can add a little iron to your food, mostly to sour dishes like tamatar and imli.", who:"General physician", again:"3 months", tests:["Ferritin, to see your iron savings","Haemoglobin variants, to check for thalassaemia trait"], ask:"What is causing my low iron?" },
@@ -115,17 +115,13 @@ const CONNECT = [
  { a:"iron", b:"lipid", h:"One bowl helps two of these", p:"Rajma or chana brings iron, and the fibre that helps lower LDL." }
 ];
 // The plate: group, icon, then lines of [text, more or less, who it suits, stories it helps]
-const PLATE = [
- { id:"sabzi", n:"Sabzi and fruit", ic:"leaf", l:[["Palak, methi or chaulai every day",1,"all",["iron"]],["Lemon, amla or guava with meals",1,"all",["iron"]],["Bhindi, lauki and other fibre-rich sabzi",1,"all",["lipid","sugar"]],["Whole fruit, not juice",1,"all",["sugar"]],["Deep-fried sabzi and pakora",0,"all",["lipid"]]] },
- { id:"dal", n:"Dal and beans", ic:"bowl", l:[["Rajma, chana or lobia, with lemon",1,"all",["iron","lipid"]],["Sprouted moong a few times a week",1,"all",["iron"]],["Soya chunks or tofu",1,"all",["iron","lipid"]],["Dal with a heavy ghee tadka",0,"all",["lipid"]]] },
- { id:"grain", n:"Roti and rice", ic:"plate", l:[["Bajra or ragi roti",1,"all",["iron","sugar"]],["Oats or jowar",1,"all",["lipid","sugar"]],["Maida, bakery biscuits and khari",0,"all",["lipid","sugar"]],["Large bowls of white rice",0,"all",["sugar"]]] },
- { id:"milk", n:"Dahi, milk", ic:"milk", l:[["Dahi or milk every day",1,"all",["b12","vitd"]],["Fortified milk, check for +F",1,"all",["vitd"]],["Dahi away from your iron-rich meal",1,"all",["iron"]],["Malai, cheese and khoya",0,"all",["lipid"]]] },
- { id:"egg", n:"Eggs, meat", ic:"egg", l:[["Whole eggs, the yolk has the B12",1,"egg",["b12","iron"]],["Fish twice a week, steamed or curried",1,"non",["b12","lipid"]],["Chicken or lean mutton in small portions",1,"non",["iron","b12"]],["Fried or processed meat",0,"non",["lipid"]]] },
- { id:"nuts", n:"Nuts, seeds", ic:"nuts", l:[["A small handful of almonds or walnuts",1,"all",["lipid"]],["Til and garden cress seeds (halim)",1,"all",["iron"]],["Fried or salted namkeen",0,"all",["lipid"]]] },
- { id:"oil", n:"Oil and ghee", ic:"oil", l:[["Measure oil with a spoon",1,"all",["lipid"]],["Rotate mustard, groundnut and rice bran",1,"all",["lipid"]],["Vanaspati and reheated oil",0,"all",["lipid"]]] },
- { id:"drink", n:"Drinks", ic:"chai", l:[["Chai or coffee an hour away from meals",1,"all",["iron"]],["Water or chaas with food",1,"all",["sugar"]],["Chai with lunch or dinner",0,"all",["iron"]],["Cold drinks and packaged juice",0,"all",["sugar","lipid"]]] }
-];
-const HALF = [["ruler","Height, weight, waist"],["press","Blood pressure"],["plate","What you eat"],["shoe","How you move"],["moon","How you sleep"],["cloud","Your stress"],["smoke","Smoking and alcohol"],["family","Family history"]];
+// The nine areas in a Bio-AI report, from SuperShyft's own Bio-AI guide. Never show a score here: only Bio-AI can give one.
+const NINE = [["sugar","Type 2 diabetes"],["heart","Heart health"],["liver","Fatty liver"],["press","High blood pressure"],["drop","Unhealthy blood fats"],["ruler","Obesity"],["thyroid","Thyroid health"],["focus","Metabolic syndrome","Sugar, BP, waist and fats together"],["flame","Oxidative stress","Wear and tear on cells"]];
+// Blood groups Bio-AI usually reads. The exact list each report needs must come from the MetFlux team.
+const NEED = [["Sugar",["fbs","hba1c"]],["Cholesterol",["ldl","tc","tg","hdl"]],["Liver",["alt","ast"]],["Kidney",["creat","egfr"]],["Thyroid",["tsh"]]];
+// One easy question for each story
+const FIRSTQ = { iron:"chai", b12:"diet", vitd:"sun", sugar:"move", lipid:"junk", inflam:"subs" };
+const FIRSTL = { chai:"Chai with meals", diet:"Your plate", sun:"Daylight", move:"Movement", junk:"Sweets and fried food", subs:"Smoking and alcohol", sleep:"Sleep" };
 
 const QUIZ = [
  { id:"diet", q:"What is usually on your plate?", o:[["veg","leaf","Vegetarian"],["egg","egg","Veg and eggs"],["non","fish","Everything"]] },
@@ -158,3 +154,26 @@ const LINKS = [
 const ORBIT = [["heart","Heart"],["sugar","Diabetes"],["liver","Fatty liver"],["press","Blood pressure"],["thyroid","Thyroid"],["artery","Cholesterol"]];
 // Points on the figure (832 by 1949 artwork): system, x, y, side, label row
 const SPOTS = [["thyroid",416,300,"r",110],["heart",478,470,"r",235],["sugar",432,665,"r",360],["kidney",528,712,"r",485],["blood",170,650,"l",175],["liver",350,590,"l",300],["vitamins",300,960,"l",550],["inflam",238,410,"l",50]];
+
+// Short cards: what it does, what yours means, one step. dir is the direction the words are written for. Drafts, not yet approved by a doctor.
+const CARD = {
+ iron:{ dir:"low", w:"Helps your red cells carry oxygen around your body.", y:"You have less than you need, so you may tire sooner.", s:"Have chai an hour after food, and lemon with your dal or sabzi." },
+ b12:{ dir:"low", w:"Keeps your nerves healthy and helps build red cells.", y:"Low levels can bring tingling, tiredness or a foggy mind.", s:"Have dahi, milk or eggs every day, if you eat them." },
+ vitd:{ dir:"low", w:"Helps your body take in calcium for strong bones.", y:"Less calcium may be reaching your bones.", s:"Get some daylight most days, and choose fortified milk." },
+ sugar:{ dir:"high", w:"Fuel for your body, carried in your blood.", y:"More sugar is staying in your blood than the lab expects.", s:"Walk for 10 minutes after lunch and dinner." },
+ lipid:{ dir:"high", w:"A waxy fat your body uses to build cells.", y:"Extra can settle inside your blood vessels over time.", s:"Choose roasted over fried, and walk on most days." },
+ liver:{ w:"Clears waste and makes proteins for your blood.", y:"Your liver may be under strain. There are many possible reasons.", s:"Avoid alcohol until you test again." },
+ salts:{ w:"Keep water, nerves and muscles steady.", y:"The balance is off. Water, illness or medicines can do this.", s:"Repeat this test within the week." },
+ thyroid:{ w:"Sets the pace of your body.", y:"This does not fit the usual range. Thyroid tests are read together, never alone.", s:"Repeat it together with free T4." },
+ kidney:{ w:"Clean your blood all day.", y:"Water, protein and muscle can all move these numbers.", s:"Avoid extra painkillers until you test again." },
+ inflam:{ dir:"high", w:"Rises when your body fights illness or injury.", y:"Something has stirred your body. This test cannot say where.", s:"Test again once you feel fully well." },
+ urine:{ w:"Shows what your body is clearing out.", y:"The sample may have picked up skin cells. This is common.", s:"Give a mid stream sample at your next test." },
+ hormones:{ w:"Messengers that guide sleep, energy and periods.", y:"They change with age, time of day and cycle, so one test is one moment.", s:"Repeat it at the same time of day." },
+ food:{ w:"Come from food and keep many body jobs running.", y:"One of these is outside the lab's range.", s:"Eat a mix of dal, nuts, seeds and fruit." },
+ markers:{ w:"Proteins that many common, harmless things can raise.", y:"A raised result does not mean cancer. It needs a doctor's view.", s:"Show it to a doctor." }
+};
+const PART = { blood:"Blood", heart:"Heart", sugar:"Sugar", liver:"Liver", kidney:"Kidneys and urine", thyroid:"Thyroid", vitamins:"Vitamins", bones:"Bones", hormones:"Hormones", inflam:"Inflammation", markers:"Cancer related markers", other:"Other tests" };
+
+I.wave = '<rect class="f" x="7" y="7" width="34" height="34" rx="9"/><rect x="7" y="7" width="34" height="34" rx="9"/><path d="M7 27h7l5-8 6 12 5-9 3 5h8"/>';
+I.hour = '<path class="f" d="M24 25l9 9v7H15v-7z"/><path d="M12 6h24M12 42h24M15 6v7c0 5 9 8 9 11s-9 6-9 11v7M33 6v7c0 5-9 8-9 11s9 6 9 11v7"/>';
+I.aim = '<circle class="f" cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3"/>';

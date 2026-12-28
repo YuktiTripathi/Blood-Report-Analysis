@@ -11,5 +11,5 @@ out = []
 for w, f, fx in zip(WHO, sys.argv[1:], FIX):
     b, _, _ = analyse(Path(f).read_bytes()); rules.judge(b["found"], b["unknown"])
     for k, v in fx.items(): rules.confirm(b["found"], k, v)
-    out.append({**w, "total": b["pages"], "view": {**view("sample", {"state": "ready", **b}), "model": False}})
+    out.append({**w, "total": b["pages"], "view": {**view("sample-" + w["key"], {"state": "ready", **b}), "model": False}})
 (ROOT / "web" / "samples.js").write_text("// Made by tools/make_samples.py from two real lab layouts, names removed\nconst REPORTS = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", "utf8")

@@ -1,13 +1,14 @@
 """The API, and the page. One file goes in, checked results come out."""
 from __future__ import annotations
-import json, logging
+import json, logging, re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from . import explain, rules, store, summary_pdf
+from . import advice, explain, rules, store, summary_pdf
 from .normalise import DATA, REG, combine
 from .read import NotReadable, read_file
 
@@ -23,7 +24,7 @@ def analyse(data: bytes, progress=lambda a, b: None) -> tuple[dict, dict, list]:
 
 def view(id_: str, b: dict) -> dict:
     if b["state"] != "ready": return {"id": id_, **{k: b[k] for k in ("state", "done", "total", "message") if k in b}}
-    j = rules.judge(b["found"], b["unknown"]); return {"id": id_, "state": "ready", **{k: b[k] for k in ("pages", "text_pages", "picture_pages", "used_pages")}, **j, "model": bool(explain.URL)}
+    j = rules.judge(b["found"], b["unknown"]); return {"id": id_, "state": "ready", **{k: b[k] for k in ("pages", "text_pages", "picture_pages", "used_pages")}, **j, "advice": advice.advise(j), "model": bool(explain.URL), "asked": b.get("asked", 0), "free_questions": explain.FREE}
 
 def work(id_: str, data: bytes):
     try:
@@ -70,9 +71,35 @@ def row(id_: str, key: str):
     get(id_); p = store.pic(id_, key)
     if not p: raise HTTPException(404)
     return Response(p, media_type="image/png", headers={"Cache-Control": "no-store"})
-class Question(BaseModel): question: str = Field(min_length=1, max_length=400)
+
+class Answers(BaseModel): answers: dict[str, str] = Field(default_factory=dict, max_length=20)
+def sample(key: str) -> dict:
+    for r in json.loads(re.search(r"const REPORTS = (.*);", (WEB / "samples.js").read_text("utf8"), re.S)[1]):
+        if r["key"] == key: return r["view"]
+    raise HTTPException(404, "There is no such sample.")
+@app.post("/api/reports/{id_}/advice")
+def more_advice(id_: str, a: Answers):
+    """The thali and plan again, with a few lifestyle answers. The answers are used once and not saved."""
+    b = ready(id_); return advice.advise(rules.judge(b["found"], b["unknown"]), a.answers)
+@app.post("/api/samples/{key}/advice")
+def sample_advice(key: str, a: Answers): return advice.advise(sample(key), a.answers)
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=400); consent: bool = False  # the person said yes to "Can I read your report?"
+ASKING = Lock()
 @app.post("/api/reports/{id_}/ask")
-def ask(id_: str, q: Question): return explain.ask(view(id_, ready(id_)), q.question)
+def ask(id_: str, q: Question):
+    b = ready(id_); v = view(id_, b); left = max(0, explain.FREE - v["asked"])
+    if explain.EMERGENCY.search(q.question): return {"mode": "rules", "why": "emergency", "counts": False, "left": left}  # always answered, never counted
+    if not q.consent: return {"mode": "consent", "counts": False, "left": left}
+    if not left: return {"mode": "limit", "counts": False, "left": 0}
+    counts = explain.understood(v, q.question)
+    if counts:
+        with ASKING:  # two quick taps must not both be the last free question
+            b = ready(id_); n = b.get("asked", 0)
+            if n >= explain.FREE: return {"mode": "limit", "counts": False, "left": 0}
+            b["asked"] = n + 1; store.save(id_, b); left = explain.FREE - n - 1
+    return {**(explain.ask(v, q.question) if counts else {"mode": "rules", "why": "not understood"}), "counts": counts, "left": left}
 @app.get("/api/reports/{id_}/summary.pdf")
 def pdf(id_: str): return Response(summary_pdf.make(view(id_, ready(id_))), media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="bloodboard-summary.pdf"', "Cache-Control": "no-store"})
 

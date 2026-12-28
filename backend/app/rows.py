@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, asdict
 
+FLAG = re.compile(r"^(h|l|hh|ll|high|low|\*+|\(h\)|\(l\)|abnormal)$", re.I)
 @dataclass
 class Word:
     t: str; x0: float; x1: float; top: float; bottom: float; conf: float = 100.0
@@ -147,8 +148,10 @@ def rows_of(words: list[Word], page: int, source="text", carry=None, force=None)
             continue
         i, j = v; name_w, rest = left[:i], left[j:]; flag = ""; unit_w = []
         for w in rest:
-            if re.match(r"^(h|l|hh|ll|high|low|\*+|\(h\)|\(l\)|abnormal)$", w.t, re.I): flag = w.t
+            if FLAG.match(w.t): flag = w.t
             else: unit_w.append(w)
+        # Some labs print the flag before the value: "Haemoglobin  L 10.5". It is a flag, not part of the name.
+        if not flag and len(name_w) > 1 and FLAG.match(name_w[-1].t): flag = name_w[-1].t; name_w = name_w[:-1]
         unit = text(unit_w).strip(" -—=:"); vw = left[i:j]; val = parse_value(vw); numeric = bool(re.search(r"\d", val))
         if numeric and unit and not unit_ok(unit):
             if source == "ocr" and RANGELIKE.search(rt): unit = ""
@@ -165,7 +168,7 @@ def rows_of(words: list[Word], page: int, source="text", carry=None, force=None)
         last_bottom = line[0].bottom; out.append(last)
     return out, st
 
-FREE = re.compile(rf"^(?P<n>[A-Za-z][^:]{{1,60}}?)\s*(?:[:=]|\s-)\s*(?P<v>{NUM})\s*(?P<u>[^\s()\[\]\d]\S*)?\s*[\[(]?\s*(?:normal|range|ref\w*)?\.?:?\s*(?P<r>[<>]?=?\s*\d[\d.,]*\s*(?:(?:-|to)\s*\d[\d.,]*)?)\s*[\])]?\s*(?P<u2>\S+)?$", re.I)
+FREE = re.compile(rf"^(?P<n>[A-Za-z][^:]{{1,60}}?)\s*(?:[:=]|\s-)\s*(?:(?P<f>HH|LL|H|L|\*+)\s+)?(?P<v>{NUM})\s*(?P<u>[^\s()\[\]\d]\S*)?\s*[\[(]?\s*(?:normal|range|ref\w*)?\.?:?\s*(?P<r>[<>]?=?\s*\d[\d.,]*\s*(?:(?:-|to)\s*\d[\d.,]*)?)\s*[\])]?\s*(?P<u2>\S+)?$", re.I)
 def free_rows(words, page, source, st):
     """No table at all: "Haemoglobin : 10.1 g/dL (12.0 - 15.0)". Only complete lines are taken."""
     out = []; spec = st["spec"]
@@ -176,7 +179,7 @@ def free_rows(words, page, source, st):
         u = m["u"] or m["u2"] or ""
         if u and not unit_ok(u): continue
         d = next((w for w in l if NUMBER.match(w.t.strip(":="))), l[-1])
-        out.append(Row(name=clean_name(m["n"]), value=re.sub(r"^([<>≤≥])\s*", r"\1 ", m["v"].replace(",", "").strip()), unit=u, range_text=m["r"], specimen=spec, page=page, source=source, box=[l[0].x0, l[0].top, l[-1].x1, l[0].bottom], value_box=[d.x0, d.top, d.x1, d.bottom], conf=d.conf))
+        out.append(Row(name=clean_name(m["n"]), value=re.sub(r"^([<>≤≥])\s*", r"\1 ", m["v"].replace(",", "").strip()), unit=u, range_text=m["r"], flag=m["f"] or "", specimen=spec, page=page, source=source, box=[l[0].x0, l[0].top, l[-1].x1, l[0].bottom], value_box=[d.x0, d.top, d.x1, d.bottom], conf=d.conf))
     return out if len(out) >= 3 else []
 
 def near_words(ws):

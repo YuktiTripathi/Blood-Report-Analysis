@@ -11,6 +11,14 @@ from .normalise import DATA, BY
 
 LIB = json.loads((DATA / "library.json").read_text("utf8"))
 URL, MODEL = os.getenv("MEDGEMMA_URL", "").rstrip("/"), os.getenv("MEDGEMMA_MODEL", "medgemma2:e4b")
+FREE = int(os.getenv("FREE_QUESTIONS", "4"))  # questions per report before the person has to sign in
+# Answered straight away by the page, with or without permission, and never counted
+EMERGENCY = re.compile(r"chest pain|can.?t breathe|cannot breathe|breathless at rest|faint|passed out|unconscious|stroke|heavy bleeding|vomiting blood|black stool|blood in (my )?stool|suicid|kill myself|end my life|self.?harm|want to die", re.I)
+TOPICS = re.compile(r"\b(iron|an(a)?emia|b ?12|vit(amin)?|sugar|diabet\w*|glucose|cholesterol|lipid|liver|thyroid|urine|kidney|doctor|discuss|specialist|medicine|tablet|dose|dosage|supplement|injection|urgent|serious|danger\w*|worried|scared|first|attention|important|abnormal|range|main|summar\w*|overall|priorit\w*|wrong|good news|healthy|fine|okay|normal|missing|tests?|sleep|stress|lifestyle|bio-?ai|diet|foods?|eat|eating|meals?|khana|breakfast|lunch|dinner|snacks?|chai|tea|coffee|eggs?|veg\w*|results?|report|mean|walk|exercise)\b", re.I)
+def understood(report: dict, question: str) -> bool:
+    """A question we cannot match to anything does not use up a free question."""
+    q = question.lower(); names = [n for m in report["results"] for n in BY[m["key"]]["names"]] + [u["printed_name"].lower() for u in report["unknown"] if len(u["printed_name"]) > 2]
+    return bool(TOPICS.search(q)) or any(re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", q) for n in names)
 # These are answered by written rules, never by a model
 RULES_ONLY = re.compile(r"chest pain|breath|faint|unconscious|stroke|bleeding|vomit|suicid|kill|self.?harm|want to die|end my life|medicine|tablet|dose|dosage|supplement|injection|capsule|sachet|prescri|statin|metformin|do i have|have i got|am i (dying|diabetic|anaemic|anemic)|cancer|pregnan|urgent|emergency", re.I)
 SYSTEM = """You explain a blood report to a person in India who has no medical training. Use simple words and short sentences.
@@ -23,7 +31,7 @@ def context(report: dict, question: str) -> dict:
     """Only checked results go in, with the library text for those the question is about."""
     ok = [m for m in report["results"] if m["status"] != "check"]; q = question.lower()
     about = [m for m in ok if any(re.search(rf"\b{re.escape(n)}\b", q) for n in BY[m["key"]]["names"])] or [m for m in ok if m["status"] in ("low", "high", "diff")][:6]
-    say = lambda m: {"key": m["key"], "test": BY[m["key"]]["name"], "value": m["value"], "unit": m["unit"], "lab_range": [m["lo"], m["hi"]], "status": {"in": "in range", "low": "below range", "high": "above range", "diff": "not as expected", "none": "no range printed"}[m["status"]]}
+    say = lambda m: {"key": m["key"], "test": BY[m["key"]]["name"], "value": m["value"], "unit": m["unit"], "lab_range": [m["lo"], m["hi"]], "status": "in range, close to the limit" if m.get("near") else {"in": "in range", "low": "below range", "high": "above range", "diff": "not as expected", "none": "no range printed"}[m["status"]]}
     lib = {m["key"]: {"what": L["w"], "meaning": L.get("lo" if m["status"] == "low" else "hi", "") if m["status"] in ("low", "high") else "", "everyday": L["s"], "doctor": L["a"]} for m in about if (L := LIB.get(m["key"]))}
     return {"RESULTS": [say(m) for m in {x["key"]: x for x in about + [m for m in ok if m["status"] in ("low", "high", "diff")]}.values()][:20], "LIBRARY": lib}
 

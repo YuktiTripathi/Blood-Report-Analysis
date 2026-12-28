@@ -102,6 +102,19 @@ def plain(s: str) -> dict | None:
     a2 = re.search(r"suffici\w*\s*:?\s*(\d+\.?\d*)\s*-\s*(\d+\.?\d*)", s, re.I)
     return {"lo": float(a2[1]), "hi": float(a2[2]), "open": False} if a2 else None
 
+BAD_LOW = re.compile(r"\b(deficien\w*|insuffic\w*|undesirable|sub-?optimal|low)\b", re.I); BAD_HIGH = re.compile(r"\b(toxic\w*|(?<!pre-)(?<!pre )(?<!non-)(?<!non )diabetic|very high|high)\b", re.I)
+def band_range(s: str) -> dict | None:
+    """Only the bad band is printed, such as "Deficient < 20". A value inside it can be called low. Outside it we claim nothing."""
+    s = (s or "").replace("–", "-"); marks = [m for m in BAND.finditer(s)]; low, high = [], []
+    if any(re.fullmatch(GOOD, m[0], re.I) for m in marks) or MANY.search(s) or any(re.search(x, s, re.I) for x in SEXES.values()): return None
+    for i, m in enumerate(marks):
+        nxt = next((n.start() for n in marks[i + 1:]), len(s)); r = plain(s[m.end():nxt])
+        if r and BAD_LOW.fullmatch(m[0]) and r["hi"] is not None: low.append((r["hi"], m[0]))
+        if r and BAD_HIGH.fullmatch(m[0]) and r["lo"] is not None: high.append((r["lo"], m[0]))
+    if low: n, w = max(low); return {"lo": n, "hi": None, "open": False, "band": w}
+    if high: n, w = high[0]; return {"lo": None, "hi": n, "open": True, "band": w}
+    return None
+
 SEXES = {"female": r"\b(?:females?|women|woman|f)\b", "male": r"\b(?:males?|men|man|m)\b"}
 MANY = re.compile(r"follic|luteal|cycle|ovulat|menopaus|pregnan|trimester|\bphase\b|\b[ap]\.?m\b|morning|evening|\byears?\b|\byrs?\b|\badults?\b|child|\bday", re.I)
 def read_range(text: str, sex: str | None) -> dict:
@@ -154,6 +167,7 @@ def combine(rows: list[Row], sex: str | None) -> tuple[list[dict], list[dict], l
             for r in others:
                 z = read_range(r.range_text, sex)
                 if z["lo"] is not None or z["hi"] is not None: rng = z; break
+        if rng["lo"] is None and rng["hi"] is None and not rng.get("many"): rng = next((z for r in [main, *others] if (z := band_range(r.range_text))), rng)
         if reg.get("upper_only") and rng["hi"] is not None: rng["lo"] = None
         if n is not None:
             if main.source == "text" and any(number(r.value)[0] is not None and number(r.value) != (n, sign) for r in others): why.append("two_values")
@@ -166,14 +180,14 @@ def combine(rows: list[Row], sex: str | None) -> tuple[list[dict], list[dict], l
         else:
             std = None
             if reg["kind"] == "number" and not value: why = ["unreadable"]
-        found.append({"key": k, "canonical_id": reg["canonical_id"], "printed_name": main.name, "value": value, "number": n, "sign": sign, "unit": show_unit(unit), "printed_unit": unit, "standard": round(std, 4) if std is not None else None, "standard_unit": reg["unit"], "lo": rng["lo"], "hi": rng["hi"], "open": rng.get("open", False), "many_ranges": bool(rng.get("many")), "range_by_sex": bool(rng.get("by_sex")), "expected": word_range(main.range_text) if n is None else None, "printed_range": main.range_text, "lab_flag": main.flag, "page": main.page, "source": main.source, "seen_on_pages": sorted({r.page for r in g}), "why": why, "_row": main})
+        found.append({"key": k, "canonical_id": reg["canonical_id"], "printed_name": main.name, "value": value, "number": n, "sign": sign, "unit": show_unit(unit), "printed_unit": unit, "standard": round(std, 4) if std is not None else None, "standard_unit": reg["unit"], "lo": rng["lo"], "hi": rng["hi"], "open": rng.get("open", False), "band": rng.get("band"), "many_ranges": bool(rng.get("many")), "range_by_sex": bool(rng.get("by_sex")), "expected": word_range(main.range_text) if n is None else None, "printed_range": main.range_text, "lab_flag": main.flag, "page": main.page, "source": main.source, "seen_on_pages": sorted({r.page for r in g}), "why": why, "_row": main})
     out, seen = [], {}; known = {(tidy(r.name), r.value.lower()) for g in groups.values() for r in g}
     for r, hint in unknown:
         n, sign = number(r.value); id_ = tidy(r.name)
         if n is not None and not r.unit and not (re.search(r"\d", r.range_text)): continue  # an address or a stray number, not a result
         if not id_ or len(id_) < 2: continue
         if (id_, r.value.lower()) in known: continue  # the same line on a summary page, where the urine heading was out of reach
-        rg = read_range(r.range_text, sex); d = {"printed_name": r.name, "value": r.value, "number": n, "sign": sign, "unit": show_unit(r.unit), "lo": rg["lo"], "hi": rg["hi"], "open": rg.get("open", False), "many_ranges": bool(rg.get("many")), "expected": word_range(r.range_text) if n is None else None, "printed_range": r.range_text, "page": r.page, "source": r.source, "specimen": r.specimen, "suggestion": hint}
+        rg = read_range(r.range_text, sex); rg = rg if rg["lo"] is not None or rg["hi"] is not None or rg.get("many") else band_range(r.range_text) or rg; d = {"printed_name": r.name, "value": r.value, "number": n, "sign": sign, "unit": show_unit(r.unit), "lo": rg["lo"], "hi": rg["hi"], "open": rg.get("open", False), "band": rg.get("band"), "lab_flag": r.flag, "many_ranges": bool(rg.get("many")), "expected": word_range(r.range_text) if n is None else None, "printed_range": r.range_text, "page": r.page, "source": r.source, "specimen": r.specimen, "suggestion": hint}
         base = re.sub(r"\b(quantitative|folic acid)\b", "", id_).replace(" ", "")
         if r.source == "ocr" and len({z for z in [r.value.replace(" ", ""), *r.reread] if z}) > 1: d["unsure"] = True
         if base in seen:

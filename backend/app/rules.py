@@ -1,6 +1,7 @@
 """Step 4. Fixed rules decide low, high, which results belong together, and who needs a doctor first. No model is involved."""
 from __future__ import annotations
 import json, re
+from .advice import near
 from .normalise import DATA, BY, ORDER, number, believable, convert
 
 FIRST = json.loads((DATA / "doctor_first.json").read_text("utf8"))
@@ -16,7 +17,9 @@ def status(m: dict) -> str:
         if ref: return "in" if v.lower() == ref.lower() or NIL.match(v) and NIL.match(ref) else "diff"
         return "in" if OK.match(v) else "diff" if re.match(r"^(positive|present|many|red|brown|orange|turbid|cloudy|reactive)", v, re.I) else "none"
     n, lo, hi, s = m["number"], m["lo"], m["hi"], m["sign"]
-    if lo is None and hi is None: return "none"
+    if lo is None and hi is None:  # no range to compare with, so the lab's own mark is the only thing we can repeat
+        f = re.sub(r"[()]", "", m.get("lab_flag") or "").lower(); return "low" if f in ("l", "ll", "low") else "high" if f in ("h", "hh", "high") else "none"
+    if m.get("band"): return ("low" if n < lo and s != ">" else "none") if lo is not None else "high" if n >= hi and s != "<" else "none"
     if s == "<" and lo is not None and n > lo and not (hi is not None and n <= hi): return "none"
     if lo is not None and n < lo and s != ">": return "low"
     if hi is not None and s != "<" and (n >= hi if m["open"] else n > hi): return "high"
@@ -86,6 +89,7 @@ def judge(found: list[dict], unknown: list[dict]) -> dict:
     if count:
         top = max(count.values()); w = [k for k, v in count.items() if v == top]
         if len(w) == 1 and not by[w[0]].get("confirmed"): by[w[0]]["odd"] = True; by[w[0]]["sum_suggests"] = next(round(c["calculated"], 2) for c in bad if c["ids"][-1] == w[0]) if any(c["ids"][-1] == w[0] for c in bad) else None
+    for m in by.values(): m["near"] = near(m)
     S = stories(by); first = [k for k in ORDER if k in by and by[k]["urgent"] and by[k]["status"] != "check"]
     for s in S: s["first"] = any(k in first for k in s["ids"])
     S.sort(key=lambda s: not s["first"])
