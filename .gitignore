@@ -226,3 +226,4 @@ __marimo__/
 *.pdf
 *.db
 backend/var/
+.DS_Store
