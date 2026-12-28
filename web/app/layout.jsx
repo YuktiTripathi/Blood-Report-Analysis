@@ -1,6 +1,12 @@
+const title = "BloodBoard by SuperShyft";
+const description = "Your blood report, made clear. See what it means for your body, your food and your next steps.";
+
+// What people see when the link is shared. The picture is app/opengraph-image.jpg, 1200 by 630.
 export const metadata = {
-  title: "The BloodBoard",
-  description: "Upload your blood report and see every result on one page, in plain words.",
+  title,
+  description,
+  openGraph: { title, description, siteName: "SuperShyft", type: "website", locale: "en_IN" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport = { width: "device-width", initialScale: 1 };
