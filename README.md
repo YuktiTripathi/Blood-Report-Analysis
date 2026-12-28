@@ -12,7 +12,7 @@ PDF or photo
   2. Rows          name, value, unit, range, flag, section and page, exactly as printed. Never through markdown.
   3. Normalise     match the name to one of 120 biomarkers, convert units for our checks, pick the lab's own range
   4. Rules         low or high, related results, sums that must agree, "see a doctor first"
-  5. Advice        borderline results, a thali, and an action plan with goals. Fixed rules, no model
+  5. Advice        borderline results, a daily plate, and an action plan with goals. Fixed rules, no model
   6. MedGemma      answers questions, using checked results and the medical library only
   7. Check         every model answer is checked before it is shown. If it fails, the written answer is used
   8. BloodBoard    the page, a PDF summary, and questions about the report
@@ -39,14 +39,14 @@ PDF or photo
 |---|---|
 | Borderline: in range, but within 5% of the lab's limit | `advice.near`. The number is `BORDERLINE` in the same file, and the page's text follows it |
 | Cards for each body part | statuses and stories from `rules.py`, words in `web/components/bloodboard/board/more.js` |
-| The thali: 39 foods scored against this person's results, for three diets | `advice.thali`, foods in `data/food.json` |
+| Your daily plate (called `thali` in the code): 39 foods scored against this person's results, for three diets | `advice.thali`, foods in `data/food.json` |
 | Your Immediate Action Plan: up to three goals, the lab's own limit to aim for, two steps each | `advice.goals`, steps in `data/plan.json` |
 | Bio-AI questionnaire and measurements, with the real answer keys | `FORM` in `web/components/bloodboard/board/more.js`. The answers stay in the browser, only four habits go to the engine, and they are not saved |
 | Health risks Bio-AI scores, with PCOS for women | `NINE` in the same file |
 | One doctor line, only for results that give a reason | `advice.doctor_reasons` |
 | Ask CURA: permission first, then 4 free questions per report (`FREE_QUESTIONS`) | `main.ask`. The engine keeps the count |
 
-The page only draws these. To change a food, a goal or a step, edit the JSON file and restart. If a result needs a doctor first, there is no thali and there are no goals. If potassium, creatinine or eGFR is off, food advice waits for a doctor.
+The page only draws these. To change a food, a goal or a step, edit the JSON file and restart. If a result needs a doctor first, there is no daily plate and there are no goals. If potassium, creatinine or eGFR is off, food advice waits for a doctor.
 
 **CURA is not connected yet.** The Ask page has her name and look. Answers come from the written rules, or from MedGemma if it is connected. CURA needs a guest login and a way to receive results before she can answer here.
 

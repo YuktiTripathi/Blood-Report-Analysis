@@ -67,7 +67,7 @@ export const Flow = (cv, opt = {}) => {
         );
     G = [];
     if (mode === "flow" || mode === "pour") {
-      set(mode === "pour" ? (W < 600 ? 0.5 : 0.62) : W < 600 ? 0.92 : Math.max(0.8, base));
+      set(mode === "pour" ? (W < 600 ? 0.9 : 1.1) : W < 600 ? 0.92 : Math.max(0.8, base));
       return;
     }
     const keys = [];

@@ -1,7 +1,7 @@
 import { build, SYSTEMS, NAME_RX } from "./report";
 import { REPORTS, C, TESTS } from "./data";
 import { X, XU } from "./words";
-import { T, LEAD, SPOTS, CARD, PART, NEED, ORBIT, I, FORM, icon, has, NINE } from "./more";
+import { T, LEAD, PART, SPOTS, CARD, NEED, ORBIT, I, FORM, icon, has, NINE } from "./more";
 import { deepOf, RED, HOW, CAP, PIC } from "./deep";
 import { TIPS, HEAD } from "./tips";
 import { Living } from "./living";
@@ -281,7 +281,8 @@ export const start = (root, { api: API, assets }) => {
       ranged = M.filter((m) => !["none", "check"].includes(m.st)).length;
     if (off.length * 3 <= ranged && big * 2 <= all)
       return `Most of you is on track, but ${hot(`${w(big)} body part${big > 1 ? "s need" : " needs"} a look`)}`;
-    if (all === 1) return `Your ${["markers", "other"].includes(SYS()[0].id) ? "" : low1(PART[SYS()[0].id]) + " "}results ${hot("need a look")}`;
+    if (all === 1)
+      return `Your ${["markers", "other"].includes(SYS()[0].id) ? "" : low1(PART[SYS()[0].id]) + " "}results ${hot("need a look")}`;
     return big === all
       ? `All ${w(all)} body parts we checked ${hot("need a look")}`
       : `${hot(`${w(big)[0].toUpperCase() + w(big).slice(1)} of the ${w(all)}`)} body parts we checked ${big > 1 ? "need" : "needs"} a look`;
@@ -701,7 +702,7 @@ export const start = (root, { api: API, assets }) => {
       g = t.bowls.find((b) => b.id === pg) || top[0],
       best = top.filter((b) => b.score > 0).slice(0, 3);
     pg = g.id;
-    $("#pth2").textContent = t.needs.length ? "A thali built from your results" : "A balanced thali for every day";
+    $("#pth2").textContent = t.needs.length ? "Your daily plate, built from your results" : "Your daily plate, simple and balanced";
     $("#ned").innerHTML = t.needs.length
       ? `Picked for your ${t.needs.map((n) => `<span class="${n.borderline ? "e" : ""}">${n.name}${n.borderline ? ", borderline" : ""}</span>`).join("")}`
       : "None of your results point to a special food, so this is a simple everyday mix";
@@ -713,7 +714,7 @@ export const start = (root, { api: API, assets }) => {
       .map((d) => `<button data-diet="${d[0]}" aria-pressed="${dietF === d[0]}">${d[1]}</button>`)
       .join("");
     $("#thali").innerHTML =
-      `<div class="cen"><b>Your thali</b></div>` +
+      `<div class="cen"><b>Your daily plate</b></div>` +
       t.bowls
         .map((b, i) => {
           const a = (((i / t.bowls.length) * 360 - 90) * Math.PI) / 180;
@@ -1396,8 +1397,10 @@ export const start = (root, { api: API, assets }) => {
                   )
                   .join("<br>"),
               ]
-            : ["None of your results point to a special food. A balanced everyday thali is enough."],
-          gen: ["Go easy on: " + t.go_easy.map((z) => low1(z.name)).join(", ") + ". See Your thali on The BloodBoard for the full plate."],
+            : ["None of your results point to a special food. A balanced everyday plate is enough."],
+          gen: [
+            "Go easy on: " + t.go_easy.map((z) => low1(z.name)).join(", ") + ". See Your daily plate on The BloodBoard for all of them.",
+          ],
           fu: ["What should I ask my doctor?"],
         };
       },
@@ -1696,7 +1699,7 @@ export const start = (root, { api: API, assets }) => {
   });
   const pour = Flow($("#pour"), {
     mode: "pour",
-    floor: (W) => (W > 860 ? [W * 0.52, W - 20] : [0, W]),
+    floor: (W) => (W > 860 ? [20, W - 20] : [0, W]),
     paper: (W, H) => (W > 860 ? [W * 0.66, H * 0.1, 230, 290] : [W * 0.1, -60, W * 0.8, 40]),
   });
   const setD = () => {
@@ -1720,15 +1723,51 @@ export const start = (root, { api: API, assets }) => {
     askInit();
   };
   const PG = () => new Set(M.map((m) => m.page)).size;
-  const process = (rep) => {
+  // Drops while reading: the colour of each result, without its name or number. Numbers we still have to ask about are grey
+  const plain = () =>
+    M.map((m) => ({
+      id: m.id,
+      label: "",
+      val: "",
+      st: off.includes(m) ? "high" : m.near ? "low" : m.st === "check" ? "none" : m.st,
+      off: false,
+    }));
+  // What is inside The BloodBoard, without any results. Each one lights up while the report is read, and opens once reading is done.
+  // Food has no place here when a doctor has to go first.
+  const doorsNew = () => {
+    const urg = R.first.length,
+      food = !urg && !ADV().thali.veg.stop;
+    $("#doors ul").innerHTML = [
+      ["figure", "Your body", "Every result, on the part it belongs to", `data-go="overview"`],
+      food && [myFood(), "Your daily plate", "Foods picked for your results", `data-jump="plate"`],
+      urg
+        ? ["obj-steth", "What to do now", "Who to see, and what to take along", `data-jump="next"`]
+        : ["obj-dumbbell", "Your action plan", "Clear goals, with small steps", `data-jump="next"`],
+      ["obj-report", "Ask CURA", "Four free questions about your report", `data-go="ask"`],
+    ]
+      .filter(Boolean)
+      .map((d) => `<li><button ${d[3]} disabled>${pic(d[0])}<h3>${d[1]}</h3><p>${d[2]}</p></button></li>`)
+      .join("");
+  };
+  const doors = (n, open) =>
+    $$("#doors button").forEach((b, k) => {
+      b.classList.toggle("lit", k < n);
+      b.disabled = !open;
+    });
+  // done: show the finished page at once, when a person comes back to it. After a reload there is no report in the page, so #reading goes to the start.
+  let opened = false;
+  const process = (rep, done) => {
+    opened = true;
     read(rep);
     cur = "process";
+    if (location.hash !== "#reading") history.replaceState(null, "", "#reading");
     show("process");
-    pour.load(drops());
+    pour.load(plain());
     clearTimeout(timer);
     $("#confirm").hidden = true;
-    let i = 0;
+    let i = done ? 5 : 0;
     $("#ptitle").textContent = "Reading your report";
+    doorsNew();
     const bad = R.checks.filter((c) => !c.ok),
       good = R.checks.length - bad.length,
       dif = 0;
@@ -1737,23 +1776,26 @@ export const start = (root, { api: API, assets }) => {
         rep.kind === "text" ? "Reading the text" : "Reading the pictures",
         rep.kind === "text"
           ? `Results read from ${PG()} of ${rep.total} pages`
-          : `${rep.total} pages, pictures with no text inside. Each number was read more than once`,
+          : `Results read from ${PG()} of ${rep.total} pages, ${rep.view.text_pages ? "most" : "all"} of them pictures`,
       ],
       [
         "Finding your results",
-        `${M.length} results, matched to ${SYS().length} parts of the body${R.extra.length ? `. ${R.extra.length} more are listed without an explainer` : ""}`,
+        `${M.length} results, matched to ${SYS().length} parts of the body${R.extra.length ? `. ${R.extra.length} more are listed as your lab printed them` : ""}`,
       ],
       [
         "Checking the numbers",
-        `${R.checks.length ? `${good} of ${R.checks.length} sums agree` : "Not enough numbers to cross-check"}${dif ? `. ${dif} test has two different ranges in this PDF, so the first one is used` : ""}`,
+        `${R.checks.length ? (bad.length ? `${bad.length} of ${R.checks.length} checks between your results did not fit` : "Results that should agree with each other do") : "Not enough numbers to cross-check"}${dif ? `. ${dif} test has two different ranges in this PDF, so the first one is used` : ""}`,
       ],
       [
         "Looking for anything urgent",
-        R.first.length ? `${R.first.length} results need a doctor first` : "Nothing crossed the urgent limits. These limits are a draft",
+        R.first.length
+          ? `${R.first.length} ${R.first.length === 1 ? "result needs" : "results need"} a doctor first`
+          : `No result crossed our urgent limits${R.unsafe.length ? `. ${R.unsafe.length} could not be checked, because the unit was not clear` : ""}`,
       ],
-      ["Joining the dots", `${off.length} results outside range, ${R.F.length} ${R.F.length === 1 ? "story" : "stories"}`],
+      ["Joining the dots", "Your results are grouped by what they have in common"],
     ];
     const step = () => {
+      doors(i);
       $("#stages").innerHTML = S.map(
         (s, k) =>
           `<li class="${k < i ? "ok" : k === i ? "on" : ""}"><span class="tick"></span><b>${s[0]}</b>${k < i ? `<p>${s[1]}</p>` : ""}</li>`,
@@ -1775,6 +1817,7 @@ export const start = (root, { api: API, assets }) => {
     if (!k) return ready();
     const c = $("#confirm");
     c.hidden = false;
+    doors(0);
     c.innerHTML = askHtml(by[k]);
   };
   const askCheck = (id) =>
@@ -1814,14 +1857,25 @@ export const start = (root, { api: API, assets }) => {
       closeOv();
       count();
     } else {
-      pour.load(drops());
+      pour.load(plain());
+      doorsNew();
       doubt();
     }
+  };
+  // The count inside a wreath: one even ring, one drop for each result, all in the same red so nothing is given away, with the body parts that were tested beside it.
+  const wreath = () => {
+    const n = M.length,
+      k = Math.min(1.3, 54 / n),
+      P = [...new Set([...new Set(M.map((m) => m.sys))].map((s) => partPic(s)))].slice(0, 6),
+      h = Math.ceil(P.length / 2),
+      side = (l) => `<div class="rdo" aria-hidden="true">${l.map((p) => pic(p)).join("")}</div>`;
+    return `<div class="rdh">${side(P.slice(0, h))}<div class="rdc"><svg viewBox="0 0 220 220" aria-hidden="true">${M.map((m, i) => `<path d="M0-8C2-4 4.5-1 4.5 2.5A4.5 4.5 0 0 1-4.5 2.5C-4.5-1-2-4 0-8Z" transform="rotate(${((i * 360) / n).toFixed(2)} 110 110) translate(110 16) scale(${k.toFixed(3)} ${Math.min(1.4, k * 1.4).toFixed(3)})" fill="#ff5a72" style="animation-delay:${Math.round((i * 1100) / n)}ms"/>`).join("")}</svg><b>${n}</b><span>${n === 1 ? "result" : "results"}</span></div>${side(P.slice(h))}</div><h3 class="rdt">Ready to explore</h3>`;
   };
   const ready = (t) => {
     const c = $("#confirm");
     c.hidden = false;
-    c.innerHTML = `<p style="font:650 64px/1 Sora;color:#cc203b">${M.length}</p><h3 style="font-size:24px;margin-top:4px">results, ready to explore</h3><p style="margin-top:8px">${t || "No PDF to scroll through. Everything is on one page you can touch."}</p><div class="acts"><button class="btn" data-go="overview">Open The BloodBoard</button></div>`;
+    doors(9, 1);
+    c.innerHTML = `${R.first.length ? `<div class="rd1"><b>${M.length}</b><h3>results, ready to explore</h3></div>` : wreath()}${t ? `<p style="margin-top:12px">${t}</p>` : ""}${R.first.length ? `<div class="rdu"><b>Please show this report to a doctor first</b>${R.first.map((m) => m.name).join(", ")}</div>` : ""}<p style="margin-top:18px;font-size:19px">See what they mean for your body, your food and your next steps</p><div class="acts"><button class="btn" data-go="overview">Check your BloodBoard</button></div>`;
   };
 
   // Your own file goes to our reader, which forgets it once it has been read
@@ -1917,8 +1971,9 @@ export const start = (root, { api: API, assets }) => {
   const route = () => {
     clearTimeout(timer);
     if (!ov.hidden) closeOv();
-    const h = location.hash.slice(1).replace(/^body$/, "overview"),
-      v = VIEWS.includes(h) ? h : "start";
+    const h = location.hash.slice(1).replace(/^body$/, "overview");
+    if (h === "reading" && opened) return cur === "process" || process(R, 1);
+    const v = VIEWS.includes(h) ? h : "start";
     if (v === cur) return;
     cur = v;
     show(v);

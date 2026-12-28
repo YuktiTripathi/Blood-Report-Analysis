@@ -8,12 +8,13 @@ export default function Reading() {
         <div>
           <h2 id="ptitle">Reading the sample report</h2>
           <ol className="stages" id="stages" />
-          <p className="soft sm" style={{ marginTop: "10px" }}>
-            Slowed down so you can follow. The checks are real.
-          </p>
         </div>
         <div id="confirm" className="confirm" hidden aria-live="polite" />
       </div>
+      <section className="wrap" id="doors">
+        <h3>Waiting for you inside</h3>
+        <ul />
+      </section>
     </main>
   );
 }

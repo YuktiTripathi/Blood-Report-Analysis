@@ -31,7 +31,6 @@ export default function BloodBoard({ api = "/api", assets = "/bloodboard" }) {
     <div className="bloodboard" ref={root}>
       <div id="glow" hidden aria-hidden="true" />
       <canvas id="gl" hidden aria-hidden="true" />
-      <p className="demo">Test version. The explanations are not signed off by a doctor yet. Health education, not medical advice.</p>
       <Header assets={assets} />
       <Start assets={assets} />
       <Reading />

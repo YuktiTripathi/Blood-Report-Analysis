@@ -5,7 +5,12 @@ export default function Start({ assets }) {
     <main id="v-start" className="view">
       <section className="top dk">
         <div className="wrap">
-          <h1>Your blood notices things before you do</h1>
+          <h1>
+            {"Your "}
+            <span style={{ color: "#ffe2b5" }}>blood</span>
+            {" notices things "}
+            <span style={{ color: "#ffe2b5" }}>before you do</span>
+          </h1>
           <p className="lead soft">Turn your lab numbers into a clearer picture of your health</p>
           <div className="fan">
             <div className="upc">
@@ -53,7 +58,7 @@ export default function Start({ assets }) {
                 </div>
               </div>
               <div className="pc c">
-                <h3>A thali for your results</h3>
+                <h3>A daily plate for your results</h3>
                 <div className="pl2" id="pl2" />
                 <p className="sm" style={{ marginTop: "14px" }}>
                   Picked for low iron, low B12 and high LDL
@@ -65,16 +70,9 @@ export default function Start({ assets }) {
               </div>
             </div>
           </div>
-          <div className="trys">
-            <span className="soft" style={{ alignSelf: "center" }}>
-              No report with you? See a sample
-            </span>
-            <button data-sample="0">Low iron report</button>
-            <button data-sample="1">Urgent report</button>
-          </div>
         </div>
       </section>
-      <section className="wrap band">
+      <section className="wrap band" id="try-number">
         <div className="try">
           <div>
             <h2>
@@ -111,7 +109,7 @@ export default function Start({ assets }) {
           Example for an adult woman. Ranges differ by lab, so we always use the one printed on your report
         </p>
       </section>
-      <section className="wrap" style={{ paddingBottom: "60px" }}>
+      <section className="wrap" id="what-you-get" style={{ paddingBottom: "60px" }}>
         <h2>One page, instead of forty</h2>
         <div className="gets">
           <div>
@@ -137,7 +135,7 @@ export default function Start({ assets }) {
               <li>
                 <img className="ic rl" src={`${assets}/img/food-rajma.webp`} alt="" width="216" height="216" />
                 <div>
-                  <h3>A thali built from your results</h3>
+                  <h3>A daily plate built from your results</h3>
                   <div className="chips">
                     <span className="chip">Palak with lemon</span>
                     <span className="chip">Rajma</span>
