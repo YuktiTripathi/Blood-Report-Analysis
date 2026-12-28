@@ -18,9 +18,13 @@ def test_only_the_bad_band_is_printed():
     row = lambda v, r: report([("Vitamin D (25-OH)", v, "ng/mL", r), UREA, NA])[0]["vitd"]
     m = row("14.2", "Deficient < 20"); assert m["status"] == "low" and m["lo"] == 20 and m["band"].lower() == "deficient"; assert row("25", "Deficient < 20")["status"] == "none"  # outside the bad band we claim nothing
 def test_no_range_repeats_the_labs_own_mark(): assert report([("Haemoglobin", "L 10.5", "g/dL", ""), UREA, NA])[0]["hb"]["status"] == "low"
-def test_borderline_is_within_ten_percent():
-    got, _ = report([("Haemoglobin", "12.2", "g/dL", "12.0 - 15.0"), ("Sodium", "144.5", "mmol/L", "135 - 145"), ("Potassium", "4.3", "mmol/L", "3.5 - 5.1"), ("LDL Cholesterol", "91", "mg/dL", "< 100"), B12])
-    assert {k: got[k]["near"] for k in ("hb", "na", "k", "ldl", "b12")} == {"hb": "low", "na": "high", "k": "", "ldl": "high", "b12": ""}
+def test_borderline_is_within_five_percent():
+    """5% of the lab's range: 12 to 15 is 3 wide, so up to 12.15. With one limit printed it is 5% of that limit: < 100 gives 95."""
+    def near(hb, na, ldl):
+        got, _ = report([("Haemoglobin", hb, "g/dL", "12.0 - 15.0"), ("Sodium", na, "mmol/L", "135 - 145"), ("Potassium", "4.3", "mmol/L", "3.5 - 5.1"), ("LDL Cholesterol", ldl, "mg/dL", "< 100"), B12])
+        return {k: got[k]["near"] for k in ("hb", "na", "k", "ldl", "b12")}
+    assert near("12.1", "144.6", "96") == {"hb": "low", "na": "high", "k": "", "ldl": "high", "b12": ""}
+    assert near("12.2", "144.4", "94") == {"hb": "", "na": "", "k": "", "ldl": "", "b12": ""}  # these were borderline when the rule was 10%
 
 def test_thali_depends_on_the_results():
     iron, sugar = report([HB, *IRON, UREA])[1], report([("HbA1c", "7.4", "%", "4.0 - 5.6"), UREA, NA])[1]

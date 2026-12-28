@@ -14,15 +14,16 @@ from .normalise import DATA
 
 FOOD = json.loads((DATA / "food.json").read_text("utf8")); PLAN = json.loads((DATA / "plan.json").read_text("utf8"))
 GOALS, LEAD, NEEDS = PLAN["goals"], PLAN["lead"], FOOD["needs"]
+BORDERLINE = 5  # percent. In range, but this close to the lab's limit, is borderline. The page shows the same number
 DIETS = {"veg": 0, "egg": 1, "non": 2}; OFF = ("low", "high", "diff"); MAX_GOALS = 3
 KIDNEY = ("k", "creat", "egfr")  # food advice waits for a doctor when one of these is off
 ANSWERS = {"junk": {"low", "mid", "high"}, "chai": {"no", "some", "lots"}, "subs": {"no", "drink", "smoke", "both", "skip"}, "move": {"low", "mid", "high"}}  # the only lifestyle answers these rules use
 
 def near(m: dict) -> str:
-    """Borderline: still in range, but within 10% of the lab's limit. The 10% is of the range, or of the limit when only one is printed."""
+    """Borderline: still in range, but within BORDERLINE percent of the lab's limit. The percent is of the range, or of the limit when only one is printed."""
     n, lo, hi = m.get("number"), m["lo"], m["hi"]
     if m["status"] != "in" or n is None or m["sign"] or (lo is None and hi is None): return ""
-    width = (hi - lo if lo is not None and hi is not None else abs(hi if hi is not None else lo)) * .1 + 1e-9
+    width = (hi - lo if lo is not None and hi is not None else abs(hi if hi is not None else lo)) * BORDERLINE / 100 + 1e-9
     return "high" if hi is not None and hi - n <= width else "low" if lo is not None and lo > 0 and n - lo <= width else ""
 
 def distance(m: dict) -> float:
@@ -115,7 +116,7 @@ def advise(judged: dict, answers: dict | None = None) -> dict:
     """Everything on the page below the results. `judged` is what rules.judge returns. Results still being asked about are left out."""
     a = {k: v for k, v in (answers or {}).items() if v in ANSWERS.get(k, ())}
     by = {m["key"]: m for m in judged["results"] if m["status"] != "check"}; S = [{**s, "ids": [k for k in s["ids"] if k in by]} for s in judged["stories"]]; S = [s for s in S if s["ids"]]
-    base = {"approved": bool(FOOD["approved_by"] and PLAN["approved_by"]), "need_names": NEEDS, "doctor_for": doctor_reasons(by, S)}
+    base = {"borderline_percent": BORDERLINE, "approved": bool(FOOD["approved_by"] and PLAN["approved_by"]), "need_names": NEEDS, "doctor_for": doctor_reasons(by, S)}
     if judged["first"]: return {**base, "doctor_first": True, "thali": None, "goals": [], "later": [], "doctor_line": []}
     G, later = goals(by, S, a); line = []
     for i in base["doctor_for"]:  # one line for all of them, naming the results

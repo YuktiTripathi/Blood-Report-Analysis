@@ -274,6 +274,18 @@ export const start = (root, { api: API, assets }) => {
     frame(f);
   };
   const NW = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+  // "Most of you is on track" is said only when it is true: at least two thirds of the results in range, and no more than half of the body parts outside
+  const lead1h = (big, hot) => {
+    const all = SYS().length,
+      w = (n) => (NW[n] || n + "").toLowerCase(),
+      ranged = M.filter((m) => !["none", "check"].includes(m.st)).length;
+    if (off.length * 3 <= ranged && big * 2 <= all)
+      return `Most of you is on track, but ${hot(`${w(big)} body part${big > 1 ? "s need" : " needs"} a look`)}`;
+    if (all === 1) return `Your ${["markers", "other"].includes(SYS()[0].id) ? "" : low1(PART[SYS()[0].id]) + " "}results ${hot("need a look")}`;
+    return big === all
+      ? `All ${w(all)} body parts we checked ${hot("need a look")}`
+      : `${hot(`${w(big)[0].toUpperCase() + w(big).slice(1)} of the ${w(all)}`)} body parts we checked ${big > 1 ? "need" : "needs"} a look`;
+  };
   const head = () => {
     $("#sw").innerHTML = reps.map((r, i) => `<button data-rep="${i}" aria-pressed="${r.key === R.key}">${r.label}</button>`).join("");
     $("#who").textContent = [R.who, R.src, R.date].filter(Boolean).join(", ");
@@ -283,7 +295,7 @@ export const start = (root, { api: API, assets }) => {
     $("#dh1").innerHTML = R.first.length
       ? "Please show this report to a doctor first."
       : big
-        ? `Most of you is on track, but ${hot(`${(NW[big] || big + "").toLowerCase()} body part${big > 1 ? "s need" : " needs"} a look`)}`
+        ? lead1h(big, hot)
         : nn
           ? `Nothing is outside range, but ${hot(`${(NW[nn] || nn + "").toLowerCase()} result${nn > 1 ? "s are" : " is"} borderline`)}`
           : "Every result we can explain is in range.";
@@ -556,7 +568,7 @@ export const start = (root, { api: API, assets }) => {
       .join("");
     const nb = part ? nears(part) : [];
     $("#cards").innerHTML = part
-      ? `${outs(part) ? `<div class="cds">${cardsOf(part).map(card).join("")}</div>` : ""}${nb.length ? `<div class="nr"><h3>Borderline, keep an eye on ${nb.length > 1 ? "these" : "this"}</h3><p class="soft">Still in range, but within 10% of the lab's limit. No need to worry.</p><div class="rts">${nb.map(tile).join("")}</div></div>` : ""}`
+      ? `${outs(part) ? `<div class="cds">${cardsOf(part).map(card).join("")}</div>` : ""}${nb.length ? `<div class="nr"><h3>Borderline, keep an eye on ${nb.length > 1 ? "these" : "this"}</h3><p class="soft">Still in range, but within ${ADV().borderline_percent}% of the lab's limit. No need to worry.</p><div class="rts">${nb.map(tile).join("")}</div></div>` : ""}`
       : "";
     $$("#dn [data-gp]").forEach((e) => (e.innerHTML = goalPic(e.dataset.gp)));
     $("#okp").innerHTML = ok.length

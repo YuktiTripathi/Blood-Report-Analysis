@@ -37,7 +37,7 @@ PDF or photo
 
 | Part | Where the decision is made |
 |---|---|
-| Borderline: in range, but within 10% of the lab's limit | `advice.near` |
+| Borderline: in range, but within 5% of the lab's limit | `advice.near`. The number is `BORDERLINE` in the same file, and the page's text follows it |
 | Cards for each body part | statuses and stories from `rules.py`, words in `web/components/bloodboard/board/more.js` |
 | The thali: 39 foods scored against this person's results, for three diets | `advice.thali`, foods in `data/food.json` |
 | Your Immediate Action Plan: up to three goals, the lab's own limit to aim for, two steps each | `advice.goals`, steps in `data/plan.json` |
