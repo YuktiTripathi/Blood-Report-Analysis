@@ -10,7 +10,7 @@ import { makeScene } from "./scene";
 import { keep, life, frame, later } from "./life";
 import { begin } from "./life";
 
-/** Start The BloodBoard inside an element. Returns a function that stops it and removes every listener. */
+/** Start BloodBoard inside an element. Returns a function that stops it and removes every listener. */
 export const start = (root, { api: API, assets }) => {
   const stop = begin();
   const Scene = makeScene(root, assets);
@@ -66,6 +66,14 @@ export const start = (root, { api: API, assets }) => {
               : m.hi === null
                 ? `Above ${nice(m.lo)}`
                 : `${m.lo} to ${m.hi}`;
+  // The lab's range in words, shown under the bar so the value always has something to compare with
+  const labRange = (m, unit) => {
+    const plain = !m.q && !m.many && !m.band && (m.lo !== null || m.hi !== null),
+      r = range(m),
+      g = unit && plain && m.st !== "none" ? geo(m) : null,
+      c = g ? Math.round(Math.min(100, g.l + g.w / 2)) : 0;
+    return `<span class="lr"${g ? ` style="width:fit-content;position:relative;left:${c}%;transform:translateX(-${c}%)"` : ""}>${plain ? `Lab range <b>${esc(r[0].toLowerCase() + r.slice(1))}</b>${unit && m.unit ? " " + m.unit : ""}` : esc(r)}</span>`;
+  };
   const chip = (id, full) => {
     const m = by[id];
     return m
@@ -105,13 +113,14 @@ export const start = (root, { api: API, assets }) => {
     const p = (v) => ((v - x0) / (x1 - x0)) * 100;
     return { l: p(a), w: p(b) - p(a), v: Math.min(97, Math.max(3, p(m.n))), p };
   };
-  const gauge = (m) =>
+  // The bar: green is the lab's range, pink is outside it. big adds a label with the person's own value above the dot.
+  const gauge = (m, big) =>
     m.q || m.st === "none" || m.st === "check" || (m.lo === null && m.hi === null)
       ? ""
-      : ((g) =>
-          `<span class="gauge ${sk(m)}" style="display:block" role="img" aria-label="${range(m)}, yours ${esc(m.val)}"><i class="t"></i><i class="b" style="left:${g.l}%;width:${g.w}%"></i><i class="p" style="left:${g.v}%"></i></span>`)(
-          geo(m),
-        );
+      : ((g) => {
+          const e = Math.min(100, g.l + g.w);
+          return `<span class="gz ${sk(m)}${big ? " big" : ""}" role="img" aria-label="${range(m)}, yours ${esc(m.val)}">${big ? `<b style="--v:${g.v}%">Yours ${esc(m.val)}</b>` : ""}<span class="zs">${g.l > 0.5 ? `<i style="flex:${g.l} 0 0"></i>` : ""}<i class="ok" style="flex:${e - g.l} 0 0"></i>${e < 99.5 ? `<i style="flex:${100 - e} 0 0"></i>` : ""}<em style="left:${g.v}%"></em></span></span>`;
+        })(geo(m));
   const pt = (p, r) => {
     const a = Math.PI * (1 - p / 100);
     return [120 + r * Math.cos(a), 118 - r * Math.sin(a)].map((v) => +v.toFixed(1));
@@ -232,7 +241,7 @@ export const start = (root, { api: API, assets }) => {
         t = T[f.id],
         ids = f.id === "other" ? [id] : order(f),
         wy = li ? (m.st === "low" ? li.fl : li.fh) : [];
-      return openOv(`<section class="dr" role="dialog" aria-modal="true" aria-label="${m.name}" tabindex="-1"><div class="dh dk"><button class="x" data-close aria-label="Close">×</button><h2 style="font-size:25px;padding-top:8px">${m.name}</h2>${d?.say ? `<p class="soft">Say it: ${d.say}</p>` : ""}<p style="font:650 46px/1.2 Sora;margin-top:10px">${esc(m.val)} <small style="font:500 17px DM Sans">${m.unit}</small></p>${gauge(m)}<p style="margin-top:10px">${far(m)}</p></div>
+      return openOv(`<section class="dr" role="dialog" aria-modal="true" aria-label="${m.name}" tabindex="-1"><div class="dh dk"><button class="x" data-close aria-label="Close">×</button><h2 style="font-size:25px;padding-top:8px">${m.name}</h2>${d?.say ? `<p class="soft">Say it: ${d.say}</p>` : ""}<p style="font:650 46px/1.2 Sora;margin-top:10px">${esc(m.val)} <small style="font:500 17px DM Sans">${m.unit}</small></p>${gauge(m, 1)}${labRange(m, 1)}<p style="margin-top:10px">${far(m)}</p></div>
   <div class="db">${ids.length > 1 ? `<div><h3>All ${ids.length} results in this story</h3><div class="mks" role="group" aria-label="Results in this story">${ids.map((i) => `<button data-mk="${i}" aria-pressed="${i === id}" class="${cls(by[i])}"><b>${esc(by[i].val)}</b><span>${by[i].short}</span></button>`).join("")}</div></div>` : ""}<div><h3>What is it?</h3><p style="font-size:18px">${esc(what(m))}</p></div>
   ${d ? `<div><h3>What you may notice</h3><ul class="dl">${d.f.map((z) => `<li><span><b>${z[1]}</b>${z[2]}</span></li>`).join("")}</ul></div>` : ""}${dirT(m) || d ? `<div><h3>${m.st === "diff" ? "What does it mean?" : `What does ${dirW(m)} mean?`}</h3><p>${esc(dirT(m) || d.n)}</p></div>` : ""}
   ${wy.length ? `<div><h3>Why it can happen</h3>${wy.map((w) => `<details><summary>${esc(w[0])}</summary><p>${esc(w[1])}</p></details>`).join("")}</div>` : ""}${li ? `<div><h3>Inside your body</h3><div class="insr">${li.i.map((z) => `<p>${esc(z)}</p>`).join("")}</div></div>` : ""}
@@ -332,11 +341,12 @@ export const start = (root, { api: API, assets }) => {
     const small = innerWidth <= 860,
       S = 0.52,
       fx = 500 - 416 * S,
-      fy = 44,
+      fy = isF() ? 57 : 44,
       Q = 318,
       cy = 360,
       ord = [...M.filter((m) => m.st === "in"), ...M.filter((m) => m.st === "none" || m.st === "check"), ...off],
       wd = Math.min(7, 420 / ord.length);
+    bodySpots();
     $("#stage").setAttribute("viewBox", small ? "160 20 680 680" : "0 20 1000 680");
     $("#stage").setAttribute("aria-label", `Body figure inside a ring of ${M.length} marks, one for each result`);
     ord.sort((a, b) => off.includes(a) - off.includes(b) || !!a.near - !!b.near);
@@ -373,7 +383,7 @@ export const start = (root, { api: API, assets }) => {
       })
       .join("");
     $("#stage").innerHTML =
-      `<defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fm" maskContentUnits="userSpaceOnUse"><rect x="0" y="0" width="1000" height="665" fill="url(#fd)"/></mask><radialGradient id="glw"><stop offset="0" stop-color="#3fd0c0" stop-opacity=".38"/><stop offset="1" stop-color="#3fd0c0" stop-opacity="0"/></radialGradient></defs><circle cx="500" cy="${cy}" r="300" fill="url(#glw)" style="pointer-events:none"/><g>${ticks}</g><image href="${assets}/img/figure.webp" x="${fx}" y="${fy}" width="${832 * S}" height="${1300 * S}" mask="url(#fm)" style="pointer-events:none"/>${spots}`;
+      `<defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fm" maskContentUnits="userSpaceOnUse"><rect x="0" y="0" width="1000" height="665" fill="url(#fd)"/></mask><radialGradient id="glw"><stop offset="0" stop-color="#3fd0c0" stop-opacity=".38"/><stop offset="1" stop-color="#3fd0c0" stop-opacity="0"/></radialGradient></defs><circle cx="500" cy="${cy}" r="300" fill="url(#glw)" style="pointer-events:none"/><g>${ticks}</g><image href="${assets}/img/${figPic()}.webp" x="${fx}" y="${fy}" width="${832 * S}" height="${1300 * S}" mask="url(#fm)" style="pointer-events:none"/>${spots}`;
   };
   // One abnormal result, explained from the start
   const low1 = (t) => t[0].toLowerCase() + t.slice(1),
@@ -418,7 +428,7 @@ export const start = (root, { api: API, assets }) => {
   const planName = (k) => (k.includes(":") ? HEAD[k.split(":")[0]][+k.split(":")[1]][1] : T[k.slice(0, -1)].help[+k.slice(-1)][1]);
   let mk = null;
   const picBox = (m, d, pic, t) =>
-    `<div class="pic" data-of="${m.id}">${pic ? `<svg id="pic" viewBox="0 0 560 200" role="img" aria-label="${CAP[d.v][0]}">${pic(false, m)}</svg><p class="picc">${CAP[d.v][0]}</p><div class="seg"><button data-pic="0" aria-pressed="true">Yours</button><button data-pic="1" aria-pressed="false">In range</button></div><small>A picture of the idea, not an exact amount.</small>` : `<div class="bigic">${organ(m.sys)}</div>`}</div>`;
+    `<div class="pic" data-of="${m.id}">${pic ? `<svg id="pic" viewBox="0 0 560 200" role="img" aria-label="${CAP[d.v][0]}">${pic(false, m)}</svg><p class="picc">${CAP[d.v][0]}</p><div class="seg"><button data-pic="0" aria-pressed="true">Yours</button><button data-pic="1" aria-pressed="false">In range</button></div><small>A picture of the idea, not an exact amount.</small>` : `<div class="bigic">${mkOrgan(m)}</div>`}</div>`;
   const order = (f) => {
     const top = ["hb", "ldl", "b12", "hba1c", "bilt", "na", "tsh"].find((i) => f.ids.includes(i)) || lead(f)?.id || f.ids[0];
     return [top, ...f.ids.filter((i) => i !== top)];
@@ -486,6 +496,64 @@ export const start = (root, { api: API, assets }) => {
   };
   const partPic = (id) => (DRAWN.includes(id) ? "real-" + id : OTHERPIC[id] || "obj-vial");
   const OTHERPIC = { bones: "obj-bone" }; // Hormones, markers and other tests show the blood tube
+  // Each test has a picture of its own, so two cards beside each other never look the same. A test without one uses its body part.
+  const MPIC = Object.fromEntries(
+    Object.entries({
+      "mk-hb": "hb",
+      "mk-esr": "esr esra",
+      "obj-vial": "hct",
+      "real-blood": "rbc ubld urbc",
+      "mk-cellsize": "mcv rdw rdwg rdwi mentzer gk",
+      "mk-cellcolour": "mch mchc",
+      "real-inflam": "wbc uleu upus hscrp",
+      "mk-neut": "neut aneut",
+      "mk-lymph": "lymph alymph",
+      "mk-mono": "mono amono",
+      "mk-eos": "eos aeos",
+      "mk-baso": "baso abaso ige",
+      "mk-platelets": "plt",
+      "mk-plateletsize": "mpv pdw",
+      "mk-iron": "iron",
+      "mk-carrier": "tibc uibc tsat",
+      "mk-ferritin": "ferritin",
+      "mk-sugar": "fbs",
+      "mk-hba1c": "hba1c",
+      "ill-diabetes": "eag",
+      "real-sugar": "ins",
+      "mk-lipids": "tc ratio lratio hlratio",
+      "mk-fatdrops": "tg vldl",
+      "mk-hdl": "hdl",
+      "ill-lipid": "ldl",
+      "mk-particle": "nonhdl lpa apob",
+      "mk-bile": "bilt bild bili",
+      "mk-protein": "tp alb glob ag hcy urea bun bcr ucrr",
+      "mk-crystals": "ua um20",
+      "mk-salt": "na cl",
+      "mk-banana": "k",
+      "obj-bone": "ca phos cai pth igf",
+      "mk-epi": "uepi",
+      "mk-bacteria": "um1 unit",
+      "mk-urine": "uph usg uvol ucol uapp uglu upro uket ubil uuro um19 um0 uoth",
+      "food-milk": "b12 prl",
+      "mk-sun": "vitd",
+      "food-amla": "vitc",
+      "food-almond": "mg",
+      "food-pumpkin": "zn",
+      "obj-dumbbell": "testo ck",
+      "obj-brain": "cort",
+    }).flatMap(([p, l]) => l.split(" ").map((i) => [i, p])),
+  );
+  const mkPic = (m) => (/^(lh|fsh)$/.test(m.id) && isF() ? "ill-pcos" : MPIC[m.id] || partPic(m.sys)),
+    mkOrgan = (m) => `<img class="og" src="${assets}/img/${mkPic(m)}.webp" alt="" width="216" height="216">`;
+  // The body matches the person: read from the report, or from their own answer when the report does not say.
+  const isF = () => (sexOf(R) || B.sex) === "f",
+    figPic = () => (isF() ? "figure-f" : "figure");
+  // Her arms are slimmer, so the blood dot moves in with them
+  const ARMX = SPOTS.find((s) => s[0] === "blood")?.[1],
+    bodySpots = () => {
+      const s = SPOTS.find((z) => z[0] === "blood");
+      if (s) s[1] = ARMX + (isF() ? 26 : 0);
+    };
   const organ = (id) => {
     const sp = SPOTS.find((s) => s[0] === id),
       a = sysM(id),
@@ -497,7 +565,7 @@ export const start = (root, { api: API, assets }) => {
     if (!DRAWN.includes(id) || look === "line" || (look === "figure" && !sp))
       return `<img class="og" src="${assets}/img/${OTHERPIC[id] || "obj-vial"}.webp" alt="" width="216" height="216">`;
     if (look === "figure")
-      return `<svg class="og fig ${o ? "r" : ""}" viewBox="${sp[1] - 170} ${sp[2] - 170} 340 340" aria-hidden="true"><rect x="-200" y="-200" width="1300" height="1800" fill="#063533"/><image href="${assets}/img/figure.webp" width="832" height="1300"/><circle cx="${sp[1]}" cy="${sp[2]}" r="62" opacity=".35"/><circle cx="${sp[1]}" cy="${sp[2]}" r="27" stroke="#fff" stroke-width="8"/></svg>`;
+      return `<svg class="og fig ${o ? "r" : ""}" viewBox="${sp[1] - 170} ${sp[2] - 170} 340 340" aria-hidden="true"><rect x="-200" y="-200" width="1300" height="1800" fill="#063533"/><image href="${assets}/img/${figPic()}.webp" width="832" height="1300"/><circle cx="${sp[1]}" cy="${sp[2]}" r="62" opacity=".35"/><circle cx="${sp[1]}" cy="${sp[2]}" r="27" stroke="#fff" stroke-width="8"/></svg>`;
     return `<img class="og" src="${assets}/img/${look}-${id}.webp" alt="" width="216" height="216">`;
   };
   // Goals show the body part they are about, in the chosen style. The ring and line styles say too little here, so those use the real pictures.
@@ -516,13 +584,26 @@ export const start = (root, { api: API, assets }) => {
     thyroid: "thyroid",
     inflam: "inflam",
   };
+  const GMK = {
+    iron: "mk-iron",
+    b12: "food-milk",
+    vitd: "mk-sun",
+    sugar: "mk-sugar",
+    ldl: "ill-lipid",
+    tg: "mk-fatdrops",
+    hdl: "mk-hdl",
+    uric: "mk-crystals",
+    salts: "mk-salt",
+  };
   const goalPic = (k) => {
     const p = GPART[k];
-    return !p
-      ? `<img class="og" src="${assets}/img/${k === "keep" ? "real-heart" : "obj-vial"}.webp" alt="" width="216" height="216">`
-      : ["glass", "figure"].includes(look)
-        ? organ(p)
-        : `<img class="og" src="${assets}/img/real-${p}.webp" alt="" width="216" height="216">`;
+    return GMK[k]
+      ? `<img class="og" src="${assets}/img/${GMK[k]}.webp" alt="" width="216" height="216">`
+      : !p
+        ? `<img class="og" src="${assets}/img/${k === "keep" ? "real-heart" : "obj-vial"}.webp" alt="" width="216" height="216">`
+        : ["glass", "figure"].includes(look)
+          ? organ(p)
+          : `<img class="og" src="${assets}/img/real-${p}.webp" alt="" width="216" height="216">`;
   };
   const homeOf = (f) => by[order(f)[0]].sys,
     firstS = (t) => (String(t).match(/^.*?[.!?](?=\s|$)/) || [t])[0];
@@ -548,7 +629,7 @@ export const start = (root, { api: API, assets }) => {
       own = f.id !== "other" && homeOf(f) === m.sys && k && (!k.dir || k.dir === m.st);
     const w = own ? k.w : firstS(what(m)),
       y = own ? k.y : firstS(dirT(m) || deepOf(m)?.n || UNK);
-    return `<article class="cd"><div class="hd">${organ(m.sys)}<div><h3>${own ? title(f) : m.name}</h3><p><span class="vl">${ids.length > 1 ? m.short + " " : ""}${esc(m.val)} ${m.unit}</span><span class="chip ${cls(m)}">${mark(sk(m))}${stx(m)}</span></p></div></div>${gauge(m)}<dl><div><dt>What it does</dt><dd>${esc(w)}</dd></div><div><dt>Yours</dt><dd>${esc(y)}</dd></div></dl><div class="btns"><button class="btn alt" data-m="${m.id}">Know more</button>${ids.length > 1 ? `<span class="inn">${ids.length - 1} more result${ids.length > 2 ? "s" : ""} inside</span>` : ""}</div></article>`;
+    return `<article class="cd"><div class="hd">${mkOrgan(m)}<div><h3>${own ? title(f) : m.name}</h3><p><span class="vl">${ids.length > 1 ? m.short + " " : ""}${esc(m.val)} ${m.unit}</span><span class="chip ${cls(m)}">${mark(sk(m))}${stx(m)}</span></p></div></div><div>${gauge(m, 1)}${labRange(m, 1)}</div><dl><div><dt>What it does</dt><dd>${esc(w)}</dd></div><div><dt>Yours</dt><dd>${esc(y)}</dd></div></dl><div class="btns"><button class="btn alt" data-m="${m.id}">Know more</button>${ids.length > 1 ? `<span class="inn">${ids.length - 1} more result${ids.length > 2 ? "s" : ""} inside</span>` : ""}</div></article>`;
   };
   const parts = () => {
     const bad = badSys(),
@@ -579,7 +660,7 @@ export const start = (root, { api: API, assets }) => {
   let filt = "off",
     sysF = "";
   const tile = (m) =>
-    `<button class="rt ${cls(m)}" data-m="${m.id}"><span class="rn">${m.short}</span><span class="rv"><b>${esc(m.val)}</b> <small>${m.unit}</small></span>${gauge(m)}<span class="rs2">${m.st === "in" && !m.near ? range(m) : mark(sk(m)) + stx(m)}</span></button>`;
+    `<button class="rt ${cls(m)}" data-m="${m.id}"><span class="rn">${m.short}</span><span class="rv"><b>${esc(m.val)}</b> <small>${m.unit}</small></span>${gauge(m)}${m.st === "none" ? "" : labRange(m)}${m.st === "in" && !m.near ? "" : `<span class="rs2">${mark(sk(m))}${stx(m)}</span>`}</button>`;
   const tab = (a) =>
     a.length
       ? `<ul class="xt">${a.map((m) => `<li><b>${esc(m.name)}</b><span>${esc(m.val)} ${m.unit}</span><small>${range(m)}</small><em class="${cls(m)}">${mark(sk(m))}${stx(m)}</em></li>`).join("")}</ul>`
@@ -822,7 +903,7 @@ export const start = (root, { api: API, assets }) => {
     const g = NEED.map((n) => [n[0], n[1].some((i) => by[i])]),
       miss = g.filter((z) => !z[1]).map((z) => z[0].toLowerCase()),
       n = todo();
-    return `<div class="two2"><div>${pic("obj-report")}<h3>Use this report</h3><p>Don't stop at these numbers<br>Find out your Bio-Age and where your health is heading towards</p><p><b>${!n ? "Just finish your answers to get your Bio-AI" : n === asks().length ? "Tell us about your food, sleep, movement, health history and body measurements to get your Bio-AI" : "Pick up where you left off and complete your lifestyle picture to get your Bio-AI"}</b></p>${miss.length ? `<p class="fnote">This report has no ${miss.join(", ").replace(/, ([^,]*)$/, " or $1")} result, so your Bio-AI may need a fresh test.</p>` : ""}<button class="btn" data-go="lifestyle">${n < asks().length && n ? "Carry on" : "Add my day"}</button></div><div>${pic("obj-vial")}<h3>Take a fresh test</h3><p>If your blood report is older than 3 months, or some tests are missing, SuperShyft does the blood test, then you answer the same questions.</p><a class="btn alt" href="https://app.supershyft.com" target="_blank" rel="noopener">See test options</a></div></div>`;
+    return `<div class="two2"><div>${pic("obj-report")}<h3>Use this report</h3><p>Don't stop at these numbers<br>Find out your Bio-Age and where your health is heading towards</p><p><b>${!n ? "Just finish your answers to get your Bio-AI" : n === asks().length ? "Tell us about your food, sleep, movement, health history and body measurements to get your Bio-AI" : "Pick up where you left off and complete your lifestyle picture to get your Bio-AI"}</b></p>${miss.length ? `<p class="fnote">This report has no ${miss.join(", ").replace(/, ([^,]*)$/, " or $1")} result, so your Bio-AI may need a fresh test.</p>` : ""}<button class="btn" data-go="lifestyle">${n < asks().length && n ? "Carry on" : "Start my Bio-AI"}</button></div><div>${pic("obj-vial")}<h3>Take a fresh test</h3><p>If your blood report is older than 3 months, or some tests are missing, SuperShyft does the blood test, then you answer the same questions.</p><a class="btn" href="https://app.supershyft.com" target="_blank" rel="noopener">See test options</a></div></div>`;
   };
   const half = () => {
     $("#s-half").hidden = !!R.first.length;
@@ -861,17 +942,41 @@ export const start = (root, { api: API, assets }) => {
     B = {},
     qi = 0;
   // Asked only when the report says female. If the report does not say, we ask first.
+  // Labs write it in many ways: "Sex: Female", "34 Y/F", "F / 34 Yrs", "Mrs. ...". Lines that print a range for each sex are left out, and so is the doctor's name.
+  const sexIn = (lines) => {
+    const l = lines.filter((z) => !/\b(?:fe)?males?\b\s*[:=-]?\s*(?:[<>]|\d+\.?\d*\s*(?:-|to)\s*\d)/i.test(z)),
+      s = (m) => (m ? m[1][0].toLowerCase() : ""),
+      one = (r) => {
+        for (const z of l) {
+          const m = z.match(r);
+          if (m) return s(m);
+        }
+        return "";
+      };
+    return (
+      one(/\b(?:sex|gender)\b.{0,40}?\b(female|male|f|m)\b/i) ||
+      one(/\b\d{1,3}\s*(?:y(?:ea)?rs?\b|y\b)[^a-z]{0,12}(?:\d+\s*(?:m|d)[a-z]*[^a-z]{1,6}){0,2}(female|male|f|m)\b/i) ||
+      one(/\b\d{1,3}\s*\/\s*(female|male|f|m)\b(?!\/)/i) ||
+      one(/\b(female|male|f|m)\s*[\/,|]\s*\d{1,3}\s*(?:y|$)/i) ||
+      one(/\b(female|male)\b/i) ||
+      ((z) => (/\b(?:mrs|ms|miss|smt|kumari)\b/i.test(z) ? "f" : /\b(?:mr|shri)\b/i.test(z) ? "m" : ""))(
+        l
+          .filter((z) => !/\b(?:dr|ref|refer\w*|doctor|mbbs|md|path\w*|consult\w*)\b/i.test(z))
+          .slice(0, 14)
+          .join(" "),
+      )
+    );
+  };
   const sexOf = (rep) =>
-    /\b(woman|female)\b/i.test(rep.who)
-      ? "f"
-      : /\b(man|male)\b/i.test(rep.who)
-        ? "m"
-        : ((m) => (m ? m[1][0].toLowerCase() : ""))(
-            ((rep.key === "own" && rep.pages) || [])
-              .flatMap((p) => p[1])
-              .join("\n")
-              .match(/(?:sex|gender)[^\n]{0,40}?\b(female|male|f|m)\b/i),
-          );
+    rep.view?.sex
+      ? rep.view.sex[0]
+      : /\b(woman|female)\b/i.test(rep.who)
+        ? "f"
+        : /\b(man|male)\b/i.test(rep.who)
+          ? "m"
+          : rep.key !== "own"
+            ? ""
+            : (rep.sexIs ??= sexIn((rep.pages || []).slice(0, 2).flatMap((p) => p[1].slice(0, 40))));
   const vis = (s) => s.q.filter((q) => (!q.own || !sexOf(R)) && (!q.show || q.show(B))),
     screens = () => FORM.filter((s) => !s.women || (sexOf(R) || B.sex) === "f"),
     asks = () =>
@@ -961,6 +1066,7 @@ export const start = (root, { api: API, assets }) => {
   );
   const fillBody = () => {
     Scene.stop();
+    Live.body(isF());
     Live.screen(
       vis(screens()[qi]).map((q) => q.k),
       0.5 + (asks().filter(told).length / asks().length) * 0.5,
@@ -1080,6 +1186,10 @@ export const start = (root, { api: API, assets }) => {
       if (w.length) B[k] = w;
       else delete B[k];
     } else B[k] = v;
+    if (k === "sex") {
+      stage();
+      Live.body(isF());
+    }
     if (k === "diet_preference" && ["0", "5"].includes(v) && B.red_meat_frequency === undefined) B.red_meat_frequency = "5"; // shown as chosen, and can be changed
     const from = b.getBoundingClientRect();
     sync();
@@ -1158,6 +1268,7 @@ export const start = (root, { api: API, assets }) => {
       .join("");
   // The body with this person's results glowing on it, joined to each other and to their habits
   const bodyPic = () => {
+    bodySpots();
     const S = 0.43,
       X = 320 - 416 * S,
       Y0 = 10,
@@ -1182,7 +1293,7 @@ export const start = (root, { api: API, assets }) => {
     ];
     return `<svg class="bp" viewBox="0 0 640 470" role="img" aria-label="A body with your blood results glowing on it, joined to food, movement, sleep and stress"><defs><radialGradient id="bpg" cy=".42"><stop offset="0" stop-color="#17736b"/><stop offset=".55" stop-color="#0a4541"/><stop offset="1" stop-color="#021a18"/></radialGradient><linearGradient id="bpf" x1="0" y1="0" x2="0" y2="1"><stop offset=".74" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="bpm" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="470"><rect width="640" height="470" fill="url(#bpf)"/></mask></defs><rect width="640" height="470" fill="url(#bpg)"/>
   ${hab.map((h, i) => `<path class="ln2" d="${curve([h[2] + (h[2] < 320 ? 30 : -30), h[3]], at[h[4]], h[2] < 320 ? -10 : 10)}" stroke="#ffcf87" stroke-opacity=".75"/>`).join("")}
-  <image href="${assets}/img/figure.webp" x="${X}" y="${Y0}" width="${832 * S}" height="${1300 * S}" mask="url(#bpm)"/>
+  <image href="${assets}/img/${figPic()}.webp" x="${X}" y="${Y0}" width="${832 * S}" height="${1300 * S}" mask="url(#bpm)"/>
   ${join.map((p) => `<path class="ln2" d="${curve(at[p[0]], at[p[1]])}" stroke="#a9f0e8"/>`).join("")}
   ${SPOTS.filter((s) => has(s[0]))
     .map(
@@ -1398,9 +1509,7 @@ export const start = (root, { api: API, assets }) => {
                   .join("<br>"),
               ]
             : ["None of your results point to a special food. A balanced everyday plate is enough."],
-          gen: [
-            "Go easy on: " + t.go_easy.map((z) => low1(z.name)).join(", ") + ". See Your daily plate on The BloodBoard for all of them.",
-          ],
+          gen: ["Go easy on: " + t.go_easy.map((z) => low1(z.name)).join(", ") + ". See Your daily plate on BloodBoard for all of them."],
           fu: ["What should I ask my doctor?"],
         };
       },
@@ -1562,7 +1671,7 @@ export const start = (root, { api: API, assets }) => {
     left();
     me?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
     if (!urg && used() >= R.view.free_questions && (own || !free(t)))
-      $("#log").insertAdjacentHTML("beforeend", `<p class="soft sm last4">You can still open every result on The BloodBoard, free</p>`);
+      $("#log").insertAdjacentHTML("beforeend", `<p class="soft sm last4">You can still open every result on BloodBoard, free</p>`);
   };
   const ask = (t) => {
     t = t.trim();
@@ -1636,7 +1745,7 @@ export const start = (root, { api: API, assets }) => {
           ["obj-report", "Understand my results", "What should I look at first?"],
           [myFood(), "Eat better for my body", "What should I eat?"],
           F[0]
-            ? [partPic(homeOf(F[0])), "Go deeper on one result", qf(F[0])]
+            ? [mkPic(by[order(F[0])[0]]), "Go deeper on one result", qf(F[0])]
             : ["obj-vial", "Hear the good news", "What is the good news?"],
         ];
     $("#big3").innerHTML = big
@@ -1732,18 +1841,18 @@ export const start = (root, { api: API, assets }) => {
       st: off.includes(m) ? "high" : m.near ? "low" : m.st === "check" ? "none" : m.st,
       off: false,
     }));
-  // What is inside The BloodBoard, without any results. Each one lights up while the report is read, and opens once reading is done.
+  // What is inside BloodBoard, without any results. Each one lights up while the report is read, and opens once reading is done.
   // Food has no place here when a doctor has to go first.
   const doorsNew = () => {
     const urg = R.first.length,
       food = !urg && !ADV().thali.veg.stop;
     $("#doors ul").innerHTML = [
-      ["figure", "Your body", "Every result, on the part it belongs to", `data-go="overview"`],
+      [figPic(), "Your body", "Every result, on the part it belongs to", `data-go="overview"`],
       food && [myFood(), "Your daily plate", "Foods picked for your results", `data-jump="plate"`],
       urg
         ? ["obj-steth", "What to do now", "Who to see, and what to take along", `data-jump="next"`]
         : ["obj-dumbbell", "Your action plan", "Clear goals, with small steps", `data-jump="next"`],
-      ["obj-report", "Ask CURA", "Four free questions about your report", `data-go="ask"`],
+      ["obj-report", "Ask CURA", "Five free questions about your report", `data-go="ask"`],
     ]
       .filter(Boolean)
       .map((d) => `<li><button ${d[3]} disabled>${pic(d[0])}<h3>${d[1]}</h3><p>${d[2]}</p></button></li>`)
@@ -1944,7 +2053,7 @@ export const start = (root, { api: API, assets }) => {
   );
   // ---------- navigation ----------
   const NAV = [
-      ["overview", "The BloodBoard"],
+      ["overview", "BloodBoard"],
       ["explore", "Every drop"],
       ["bioai", "Bio-AI"],
       ["ask", "Ask CURA"],

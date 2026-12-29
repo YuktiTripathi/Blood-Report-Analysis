@@ -11,7 +11,7 @@ from .normalise import DATA, BY
 
 LIB = json.loads((DATA / "library.json").read_text("utf8"))
 URL, MODEL = os.getenv("MEDGEMMA_URL", "").rstrip("/"), os.getenv("MEDGEMMA_MODEL", "medgemma2:e4b")
-FREE = int(os.getenv("FREE_QUESTIONS", "4"))  # questions per report before the person has to sign in
+FREE = int(os.getenv("FREE_QUESTIONS", "5"))  # questions per report before the person has to sign in
 # Answered straight away by the page, with or without permission, and never counted
 EMERGENCY = re.compile(r"chest pain|can.?t breathe|cannot breathe|breathless at rest|faint|passed out|unconscious|stroke|heavy bleeding|vomiting blood|black stool|blood in (my )?stool|suicid|kill myself|end my life|self.?harm|want to die", re.I)
 TOPICS = re.compile(r"\b(iron|an(a)?emia|b ?12|vit(amin)?|sugar|diabet\w*|glucose|cholesterol|lipid|liver|thyroid|urine|kidney|doctor|discuss|specialist|medicine|tablet|dose|dosage|supplement|injection|urgent|serious|danger\w*|worried|scared|first|attention|important|abnormal|range|main|summar\w*|overall|priorit\w*|wrong|good news|healthy|fine|okay|normal|missing|tests?|sleep|stress|lifestyle|bio-?ai|diet|foods?|eat|eating|meals?|khana|breakfast|lunch|dinner|snacks?|chai|tea|coffee|eggs?|veg\w*|results?|report|mean|walk|exercise)\b", re.I)

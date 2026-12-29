@@ -1,6 +1,6 @@
 # Blood Report Analysis
 
-Upload a lab report and get **The BloodBoard**: every result on one page, explained in plain words. Built for reports from any Indian lab.
+Upload a lab report and get **BloodBoard**: every result on one page, explained in plain words. Built for reports from any Indian lab.
 
 **Status: test version.** No doctor has approved the explanations or the "see a doctor first" limits. Do not use it with real customers yet.
 
@@ -44,7 +44,7 @@ PDF or photo
 | Bio-AI questionnaire and measurements, with the real answer keys | `FORM` in `web/components/bloodboard/board/more.js`. The answers stay in the browser, only four habits go to the engine, and they are not saved |
 | Health risks Bio-AI scores, with PCOS for women | `NINE` in the same file |
 | One doctor line, only for results that give a reason | `advice.doctor_reasons` |
-| Ask CURA: permission first, then 4 free questions per report (`FREE_QUESTIONS`) | `main.ask`. The engine keeps the count |
+| Ask CURA: permission first, then 5 free questions per report (`FREE_QUESTIONS`) | `main.ask`. The engine keeps the count |
 
 The page only draws these. To change a food, a goal or a step, edit the JSON file and restart. If a result needs a doctor first, there is no daily plate and there are no goals. If potassium, creatinine or eGFR is off, food advice waits for a doctor.
 
@@ -124,7 +124,7 @@ python -m app.names add "vitamin b 12 level" b12      # a person approves the ma
 | `backend/app/data/plan.json` | Draft goals and steps. **A doctor must approve these** |
 | `backend/app/data/library.json` | Explanations, from the CURA medical library 2.3 |
 | `backend/app/data/samples.json` | The two sample reports, names removed |
-| `web/components/bloodboard/BloodBoard.jsx` | The BloodBoard, as one React component |
+| `web/components/bloodboard/BloodBoard.jsx` | BloodBoard, as one React component |
 | `web/components/bloodboard/screens/` | One file for each screen |
 | `web/components/bloodboard/board/` | What fills the screens: cards, thali, plan, questions, chat, drops and the living body |
 | `web/components/bloodboard/bloodboard.css` | All styles. Every rule starts with `.bloodboard` |
@@ -149,7 +149,7 @@ export default function Page() {
 }
 ```
 
-It uses the App Router and plain JavaScript, and needs no extra packages. The styles only touch The BloodBoard, so the rest of the website does not change. Because the styles are imported inside a component, an older Pages Router project must import `bloodboard.css` in `pages/_app.js` instead.
+It uses the App Router and plain JavaScript, and needs no extra packages. The styles only touch BloodBoard, so the rest of the website does not change. Because the styles are imported inside a component, an older Pages Router project must import `bloodboard.css` in `pages/_app.js` instead.
 
 How it is built: React puts the screens on the page once, and the code in `board/` fills and updates them. It cleans up after itself when a person moves to another page.
 

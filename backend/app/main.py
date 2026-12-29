@@ -18,11 +18,11 @@ def analyse(data: bytes, progress=lambda a, b: None) -> tuple[dict, dict, list]:
     if not found: raise NotReadable("empty")
     pics = {m["key"]: d["pics"][id(m["_row"])] for m in found if id(m["_row"]) in d["pics"]}
     for m in found: del m["_row"]
-    return {"pages": d["pages"], "text_pages": d["text_pages"], "picture_pages": d["picture_pages"], "used_pages": len({p for m in found for p in m["seen_on_pages"]}), "found": found, "unknown": unknown}, pics, review
+    return {"pages": d["pages"], "text_pages": d["text_pages"], "picture_pages": d["picture_pages"], "used_pages": len({p for m in found for p in m["seen_on_pages"]}), "found": found, "unknown": unknown, "sex": d["sex"]}, pics, review
 
 def view(id_: str, b: dict) -> dict:
     if b["state"] != "ready": return {"id": id_, **{k: b[k] for k in ("state", "done", "total", "message") if k in b}}
-    j = rules.judge(b["found"], b["unknown"]); return {"id": id_, "state": "ready", **{k: b[k] for k in ("pages", "text_pages", "picture_pages", "used_pages")}, **j, "advice": advice.advise(j), "model": bool(explain.URL), "asked": b.get("asked", 0), "free_questions": explain.FREE}
+    j = rules.judge(b["found"], b["unknown"]); return {"id": id_, "state": "ready", "sex": b.get("sex"), **{k: b[k] for k in ("pages", "text_pages", "picture_pages", "used_pages")}, **j, "advice": advice.advise(j), "model": bool(explain.URL), "asked": b.get("asked", 0), "free_questions": explain.FREE}
 
 def work(id_: str, data: bytes):
     try:

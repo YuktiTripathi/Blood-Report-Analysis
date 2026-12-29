@@ -96,7 +96,7 @@ export default function Start({ assets }) {
             </div>
           </div>
           <div id="demo">
-            <p style={{ fontWeight: "600" }}>The BloodBoard says</p>
+            <p style={{ fontWeight: "600" }}>BloodBoard says</p>
             <strong id="dmv" />
             <div className="ba">
               <input type="range" id="dm" min="9" max="15" step="0.1" defaultValue="10.5" aria-label="Drag to change haemoglobin" />
@@ -115,7 +115,7 @@ export default function Start({ assets }) {
           <div>
             <img src={`${assets}/img/figure.webp`} alt="" />
             <h3>
-              Meet The BloodBoard
+              Meet BloodBoard
               <br />
               Every result, on one page you can touch
             </h3>

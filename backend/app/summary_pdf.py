@@ -16,7 +16,7 @@ def table(rows, name):
 def make(r: dict) -> bytes:
     f = io.BytesIO(); nm = lambda m: BY[m["key"]]["name"]; off = [m for m in r["results"] if m["status"] in ("low", "high", "diff")]; chk = [m for m in r["results"] if m["status"] == "check"]; rest = [m for m in r["results"] if m["status"] in ("in", "none")]
     uo = [u for u in r["unknown"] if u["status"] in ("low", "high", "diff", "check")]; un = [u for u in r["unknown"] if u not in uo]
-    E = [Paragraph("The BloodBoard", T), Paragraph(f"{len(r['results'])} results explained, {len(off)} outside the lab's range. Health education, not a diagnosis.", B)]
+    E = [Paragraph("BloodBoard", T), Paragraph(f"{len(r['results'])} results explained, {len(off)} outside the lab's range. Health education, not a diagnosis.", B)]
     if r["first"]: E += [Paragraph("Please show this to a doctor today", ParagraphStyle("r", parent=H, textColor=RED)), Paragraph(escape(", ".join(nm(m) + " " + m["value"] + " " + m["unit"] for m in r["results"] if m["key"] in r["first"])) + ". These are far outside the range. The limits used are a draft and not yet approved by a doctor.", B)]
     if off: E += [Paragraph("Outside the range", H), table(off, nm)]
     A = r.get("advice") or {}
@@ -35,4 +35,4 @@ def make(r: dict) -> bytes:
     if rest: E += [Paragraph("Everything else", H), table(rest, nm)]
     if un: E += [Paragraph("Other tests on your report", H), table(un, lambda u: u["printed_name"])]
     E += [Spacer(1, 14), Paragraph("Ranges are the ones your lab printed. Compare with your original report before any decision. Explanations have not been signed off by a doctor yet.", S)]
-    SimpleDocTemplate(f, pagesize=A4, leftMargin=40, rightMargin=40, topMargin=40, bottomMargin=40, title="The BloodBoard summary").build(E); return f.getvalue()
+    SimpleDocTemplate(f, pagesize=A4, leftMargin=40, rightMargin=40, topMargin=40, bottomMargin=40, title="BloodBoard summary").build(E); return f.getvalue()

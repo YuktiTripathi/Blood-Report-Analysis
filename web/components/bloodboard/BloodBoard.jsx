@@ -1,5 +1,5 @@
 "use client";
-// The BloodBoard, as one component. Put <BloodBoard /> on any page.
+// BloodBoard, as one component. Put <BloodBoard /> on any page.
 //   api     where the engine answers. next.config.mjs sends /api to the Python engine.
 //   assets  the folder in public/ that holds the pictures.
 import { useEffect, useRef } from "react";

@@ -4,7 +4,7 @@ import io, re, subprocess, tempfile, os
 from concurrent.futures import ThreadPoolExecutor
 import pdfplumber, pypdfium2
 from PIL import Image, ImageOps
-from .rows import Word, rows_of, infer_columns, free_rows, Row
+from .rows import Word, lines_of, rows_of, infer_columns, free_rows, Row
 
 MAX_PAGES, DPI = 60, 300
 class NotReadable(Exception): ...
@@ -45,6 +45,23 @@ def reread(img: Image.Image, r: Row) -> list[str]:
 def crop(img, r: Row) -> bytes:
     k = DPI / 72; x0, t, x1, b = r.box; x1 = min(x1, (r.value_box or r.box)[2] + 80); c = img.crop((max(0, int((x0 - 8) * k)), max(0, int((t - 6) * k)), min(img.width, int((x1 + 8) * k)), int((b + 6) * k))); f = io.BytesIO(); c.thumbnail((1400, 240)); c.save(f, "PNG"); return f.getvalue()
 
+RANGE_BY_SEX = re.compile(r"\b(?:fe)?males?\b\s*[:=-]?\s*(?:[<>]|\d+\.?\d*\s*(?:-|to)\s*\d)", re.I)
+DOCTOR = re.compile(r"\b(?:dr|ref|refer\w*|doctor|mbbs|md|path\w*|consult\w*)\b", re.I)
+SEX = [re.compile(p, re.I) for p in (
+    r"\b(?:sex|gender)\b.{0,40}?\b(female|male|f|m)\b",                                                                 # Sex: Female
+    r"\b\d{1,3}\s*(?:y(?:ea)?rs?\b|y\b)[^a-z]{0,12}(?:\d+\s*(?:m|d)[a-z]*[^a-z]{1,6}){0,2}(female|male|f|m)\b",         # 34 Y/F
+    r"\b\d{1,3}\s*/\s*(female|male|f|m)\b(?!/)", r"\b(female|male|f|m)\s*[/,|]\s*\d{1,3}\s*(?:y|$)", r"\b(female|male)\b")]
+def sex_of(lines: list[str]) -> str | None:
+    """The sex printed for the patient. Lines that print a range for each sex are left out, and so is the doctor's name.
+    The page has the same rules for its samples (sexIn), so change both together."""
+    l = [z for z in lines if not RANGE_BY_SEX.search(z)]
+    for r in SEX:
+        for z in l:
+            if m := r.search(z): return "female" if m[1][0].lower() == "f" else "male"
+    names = " ".join([z for z in l if not DOCTOR.search(z)][:14])
+    if re.search(r"\b(?:mrs|ms|miss|smt|kumari)\b", names, re.I): return "female"
+    return "male" if re.search(r"\b(?:mr|shri)\b", names, re.I) else None
+
 def read_file(data: bytes, progress=lambda a, b: None) -> dict:
     """Returns rows, page counts, sex and age (needed to pick a printed range), and small row pictures for picture pages."""
     imgs: dict[int, Image.Image] = {}; texts: dict[int, list[Word]] = {}
@@ -74,7 +91,7 @@ def read_file(data: bytes, progress=lambda a, b: None) -> dict:
         if not ws: continue
         if src == "text": tick()
         t = " ".join(w.t for w in ws)
-        if not who["sex"] and (m := re.search(r"\b(female|male)\b", t[:900], re.I)): who["sex"] = m[1].lower()
+        if not who["sex"] and i <= 3: who["sex"] = sex_of([" ".join(w.t for w in l) for l in lines_of(ws)[:40]])
         if not who["age"] and (m := re.search(r"\b(\d{1,3})\s*(?:/|y(?:ea)?rs?|years)\b", t[:900], re.I)) and 0 < int(m[1]) < 110: who["age"] = int(m[1])
         r, carry = rows_of(ws, i, src, carry); rows += r
         if carry.get("seen_header"): cols.append(carry["col"])

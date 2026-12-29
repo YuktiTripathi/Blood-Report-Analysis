@@ -37,12 +37,12 @@ def test_chai_is_said_once():
     drink = next(b for b in t["bowls"] if b["id"] == "drink")["pick"]; assert drink["icon"] == "chai" and drink["with"] and not any("Chai" in g["name"] for g in t["go_easy"])
 
 CHAT = [("Haemoglobin", "10.1", "g/dL", "12 - 15"), ("Vitamin B12", "150", "pg/mL", "211 - 911"), ("Urea", "20", "mg/dL", "15 - 40")]
-def test_four_free_questions(web):
-    i, v = send(web, pdf(CHAT, [40, 230, 300, 380], ["Test Name", "Result", "Unit", "Range"])); assert v["free_questions"] == 4 and v["asked"] == 0
+def test_five_free_questions(web):
+    i, v = send(web, pdf(CHAT, [40, 230, 300, 380], ["Test Name", "Result", "Unit", "Range"])); assert v["free_questions"] == 5 and v["asked"] == 0
     ask = lambda q, ok=True: web.post(f"/api/reports/{i}/ask", json={"question": q, "consent": ok}).json()
     assert ask("what about iron", False)["mode"] == "consent"; assert ask("I have chest pain", False)["why"] == "emergency"; assert ask("banana rocket")["counts"] is False  # none of these use up a question
-    assert [ask(q)["left"] for q in ("what is my haemoglobin", "b12?", "what should I eat", "is this urgent")] == [3, 2, 1, 0]
-    assert ask("what about urea")["mode"] == "limit" and ask("chest pain")["mode"] == "rules" and web.get(f"/api/reports/{i}").json()["asked"] == 4  # an emergency is answered even after the limit
+    assert [ask(q)["left"] for q in ("what is my haemoglobin", "b12?", "what should I eat", "is this urgent", "what about iron")] == [4, 3, 2, 1, 0]
+    assert ask("what about urea")["mode"] == "limit" and ask("chest pain")["mode"] == "rules" and web.get(f"/api/reports/{i}").json()["asked"] == 5  # an emergency is answered even after the limit
 def test_lifestyle_answers_change_the_advice_and_are_not_saved(web):
     i, v = send(web, pdf(CHAT + [("LDL Cholesterol", "152", "mg/dL", "0 - 100")], [40, 230, 300, 380], ["Test Name", "Result", "Unit", "Range"])); a = web.post(f"/api/reports/{i}/advice", json={"answers": {"junk": "high", "move": "<b>"}}).json()
     said = lambda x: any(g["said"] for g in x["thali"]["veg"]["go_easy"])

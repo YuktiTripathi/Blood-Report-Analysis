@@ -4,7 +4,7 @@ export default function Header({ assets }) {
   return (
     <header className="bar">
       <div className="wrap">
-        <button className="logo" id="home" aria-label="The BloodBoard by SuperShyft, back to start">
+        <button className="logo" id="home" aria-label="BloodBoard by SuperShyft, back to start">
           <img src={`${assets}/img/mark-w.png`} alt="" />
           <span>BloodBoard</span>
         </button>

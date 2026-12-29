@@ -1,4 +1,4 @@
-// The BloodBoard: body map, cards, thali and action plan.
+// BloodBoard: body map, cards, thali and action plan.
 // Empty elements with an id are filled by board/board.js.
 export default function Overview() {
   return (

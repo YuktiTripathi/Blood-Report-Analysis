@@ -39,8 +39,10 @@ export const Living = (cv, val, cap, assets) => {
       return i;
     },
     ok = (i) => i && i.complete && i.naturalWidth;
-  const fig = pic(assets + "/img/figure.webp"),
-    ORG = { kidney: [416, 716, 190], liver: [356, 592, 190], thyroid: [416, 300, 104], heart: [474, 470, 132] },
+  const MAN = pic(assets + "/img/figure.webp");
+  let fig = MAN,
+    WOMAN;
+  const ORG = { kidney: [416, 716, 190], liver: [356, 592, 190], thyroid: [416, 300, 104], heart: [474, 470, 132] },
     org = {},
     shown = { heart: 1 },
     ics = {};
@@ -153,6 +155,16 @@ export const Living = (cv, val, cap, assets) => {
     [l, i === 0],
     [l.map(([a, c]) => [a < 416 || a > 430 ? 832 - a : a, c]), i === 0],
   ]);
+  // Her arms hang closer to the body, so the vessels in them move too
+  const ARM = VS.slice(2, 4).map(([l]) => l.map((p) => [...p])),
+    HER = [
+      [430, 462],
+      [340, 412],
+      [240, 478],
+      [199, 640],
+      [140, 822],
+      [102, 1000],
+    ];
   const along = (l, q) => {
     const z = Math.min(0.9999, q) * (l.length - 1),
       i = Math.floor(z),
@@ -598,6 +610,15 @@ export const Living = (cv, val, cap, assets) => {
     { signal: life.signal },
   );
   return {
+    body(her) {
+      fig = her ? (WOMAN ||= pic(assets + "/img/figure-f.webp")) : MAN;
+      VS.slice(2, 4).forEach(([l], s) =>
+        l.forEach((p, i) => {
+          [p[0], p[1]] = her ? [s && i ? 832 - HER[i][0] : HER[i][0], HER[i][1]] : ARM[s][i];
+        }),
+      );
+      once();
+    },
     screen(l, level) {
       l = l.filter((z) => S[z]);
       to = level;

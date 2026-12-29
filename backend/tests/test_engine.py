@@ -49,6 +49,12 @@ def test_columns_in_another_order_and_lab_flags():
     got, _, _ = run(pdf([("LDL Cholesterol", "162 H", "mg/dL", "< 100"), ("HDL Cholesterol", "35 L", "mg/dL", "> 40"), ("CA 19-9", "12.0", "U/mL", "0 - 37"), ("Vitamin D (25-OH)", "14.2", "ng/mL", "Deficient: < 20 Insufficient: 20-29 Sufficient: 30-100")], [40, 260, 330, 400], ["Investigation", "Observed Value", "Unit", "Biological Reference Interval"]))
     assert got["ldl"]["lab_flag"] == "H" and got["ldl"]["status"] == "high" and got["hdl"]["status"] == "low" and got["ca199"]["value"] == "12.0" and got["vitd"]["status"] == "low" and got["vitd"]["lo"] == 30
 
+def test_sex_is_read_the_way_labs_write_it():
+    from app.read import sex_of
+    for want, lines in [("female", ["Age/Sex : 34 Yrs/Female"]), ("female", ["Age / Gender : 34 Y / F"]), ("male", ["Sex: M"]), ("female", ["Name X 34Y/F"]), ("female", ["34/F"]), ("male", ["Name: X (45 yrs, M)"]), ("female", ["F/34 Yrs"]),
+        ("male", ["35 Years 2 Months 4 Days/Male"]), ("female", ["Mrs. X Y", "Ref. By: Dr. Mr Z"]), ("male", ["Mr. X Y"]), ("female", ["Patient", "Female", "34 Years"]), ("male", ["Hb 12 Female: 12.0 - 15.0 Male: 13 - 17", "Gender Male"]),
+        (None, ["Name: X", "Hemoglobin 12 g/dL Male: 13.0 - 17.0 Female: 12.0 - 15.0"]), (None, ["RBC 4.5 M/uL 3.8 - 4.8"]), (None, ["Dr. A, MBBS MS (Path)", "Name: X"])]:
+        assert sex_of(lines) == want, lines
 def test_ranges_by_sex_age_and_cycle():
     assert read_range("Male: 13.0 - 17.0 Female: 12.0 - 15.0", "female")["lo"] == 12 and read_range("Male: 13.0 - 17.0 Female: 12.0 - 15.0", None)["many"]
     assert read_range("Follicular 2.5-10.2 Luteal 1.5-9.1", "female")["many"] and one_range("<30 Negative 30-50 Weak Positive >50 Positive")["hi"] == 30 and one_range("Desirable: <100 Above desirable: 100 - 129")["hi"] == 100
