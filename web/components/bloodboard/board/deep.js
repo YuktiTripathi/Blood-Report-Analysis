@@ -1,4 +1,4 @@
-// A full explainer for each abnormal result. Draft wording, written in plain words against public health sources. A doctor must approve it before launch.
+// A full explainer for each abnormal result. Written in plain words against public health sources.
 // w what it is, l picture in words, say how to say it, v moving picture, src MedlinePlus page, low/high: f what you may notice, n if it stays, y common reasons, d own actions
 export const ANAE = [
   ["battery", "Tired easily", "Your body gets less oxygen for the same work"],

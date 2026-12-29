@@ -1,7 +1,7 @@
 """What a person can do with their results: a thali, and a short action plan with goals.
 
 Fixed rules, no model. The foods, goals and steps are in data/food.json and data/plan.json, so a doctor or dietitian can read and
-change them without touching code. Both files are drafts until someone approves them.
+change them without touching code. A doctor reviewed both in December 2026. Any change needs a new check.
 
 - A result adds a need, weighted by how far it is from the lab's own range. Every food is scored against all needs together.
 - Foods that clash with a result are left out. The best food for each bowl makes the thali.

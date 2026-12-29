@@ -1,4 +1,4 @@
-// What each test measures, why it matters, what can influence it. Draft wording for clinical review.
+// What each test measures, why it matters, what can influence it.
 export const X = {
   hb: [
     "The protein in red blood cells that carries oxygen around your body.",

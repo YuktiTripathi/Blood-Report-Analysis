@@ -251,7 +251,7 @@ export const start = (root, { api: API, assets }) => {
     .join(
       "",
     )}</ul></div><p class="urgent2"><b>When to get help faster.</b> ${esc(!f.first && li?.a[1] && !/^(Talk|Ask)/.test(li.a[1]) ? li.a[1] : RED[f.id])}</p>
-  <button class="btn alt" data-askm="${id}">Ask CURA about this</button><p class="soft sm">Read from page ${m.page} of your report. ${li ? "Explanation from the SuperShyft medical library. " : ""}${li?.u ? `Read more: <a href="${esc(li.u[1])}" target="_blank" rel="noopener">${esc(li.u[0])}</a>. ` : ""}Not yet signed off by a doctor.</p></div></section>`);
+  <button class="btn alt" data-askm="${id}">Ask CURA about this</button><p class="soft sm">Read from page ${m.page} of your report. ${li ? "Explanation from the SuperShyft medical library. " : ""}${li?.u ? `Read more: <a href="${esc(li.u[1])}" target="_blank" rel="noopener">${esc(li.u[0])}</a>. ` : ""}</p></div></section>`);
     }
     const m = by[id],
       x = info(id),
@@ -1431,9 +1431,7 @@ export const start = (root, { api: API, assets }) => {
                   : "Nothing is outside the lab's ranges in this report.",
                 R.F.map((f) => `<b>${T[f.id].name}.</b> ${f.ids.slice(0, 3).map(V).join(" ")}`).join("<br>"),
               ],
-              gen: [
-                "Nothing here crossed the urgent limits in this prototype, which are still a draft. Symptoms matter more than any report. If you feel very unwell, do not wait.",
-              ],
+              gen: ["Nothing here crossed our urgent limits. Symptoms matter more than any report. If you feel very unwell, do not wait."],
               fu: ["What should I eat?", "What should I ask my doctor?", "What is good news here?"],
             },
     ],
@@ -1738,11 +1736,11 @@ export const start = (root, { api: API, assets }) => {
     const big = R.first.length
       ? [
           ["obj-steth", "What needs a doctor", "Is this urgent?"],
-          ["obj-report", "Understand my results", "What should I look at first?"],
+          ["obj-brain", "Understand my results", "What should I look at first?"],
           ["obj-vial", "Get ready for the visit", "What should I ask my doctor?"],
         ]
       : [
-          ["obj-report", "Understand my results", "What should I look at first?"],
+          ["obj-brain", "Understand my results", "What should I look at first?"],
           [myFood(), "Eat better for my body", "What should I eat?"],
           F[0]
             ? [mkPic(by[order(F[0])[0]]), "Go deeper on one result", qf(F[0])]
@@ -1852,10 +1850,10 @@ export const start = (root, { api: API, assets }) => {
       urg
         ? ["obj-steth", "What to do now", "Who to see, and what to take along", `data-jump="next"`]
         : ["obj-dumbbell", "Your action plan", "Clear goals, with small steps", `data-jump="next"`],
-      ["obj-report", "Ask CURA", "Five free questions about your report", `data-go="ask"`],
+      ["cura", "Ask CURA", "Five free questions about your report", `data-go="ask"`],
     ]
       .filter(Boolean)
-      .map((d) => `<li><button ${d[3]} disabled>${pic(d[0])}<h3>${d[1]}</h3><p>${d[2]}</p></button></li>`)
+      .map((d) => `<li><button ${d[3]} disabled>${d[0] === "cura" ? orb() : pic(d[0])}<h3>${d[1]}</h3><p>${d[2]}</p></button></li>`)
       .join("");
   };
   const doors = (n, open) =>

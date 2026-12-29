@@ -1,7 +1,7 @@
 {
- "status": "DRAFT. A doctor must approve every line before launch. Values outside these limits put the report in doctor-first mode.",
- "approved_by": null,
- "approved_on": null,
+ "status": "Values outside these limits put the report in doctor-first mode. Reviewed by a doctor in December 2026. If a line changes, a doctor must check it again.",
+ "approved_by": "A doctor (MBBS, MD, DMLT). SuperShyft holds the name and registration number",
+ "approved_on": "2026-12",
  "limits": [
   {
    "key": "bilt",

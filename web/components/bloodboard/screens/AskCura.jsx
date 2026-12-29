@@ -9,7 +9,7 @@ export default function AskCura() {
           <div>
             <h1>
               {"Hi, I'm "}
-              <span style={{ color: "#ffc56e" }}>CURA</span>
+              <span style={{ color: "#ffe2b5" }}>CURA</span>
             </h1>
             <p className="lead">Ask me about your blood report, in your own words</p>
           </div>

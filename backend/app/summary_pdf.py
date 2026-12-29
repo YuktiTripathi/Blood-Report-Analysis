@@ -34,5 +34,5 @@ def make(r: dict) -> bytes:
     if uo: E += [Paragraph("Also outside range or not certain, without an explanation yet", H), table(uo, lambda u: u["printed_name"])]
     if rest: E += [Paragraph("Everything else", H), table(rest, nm)]
     if un: E += [Paragraph("Other tests on your report", H), table(un, lambda u: u["printed_name"])]
-    E += [Spacer(1, 14), Paragraph("Ranges are the ones your lab printed. Compare with your original report before any decision. Explanations have not been signed off by a doctor yet.", S)]
+    E += [Spacer(1, 14), Paragraph("Ranges are the ones your lab printed. Compare with your original report before any decision.", S)]
     SimpleDocTemplate(f, pagesize=A4, leftMargin=40, rightMargin=40, topMargin=40, bottomMargin=40, title="BloodBoard summary").build(E); return f.getvalue()

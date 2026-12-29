@@ -1,7 +1,7 @@
 {
- "status": "DRAFT. A doctor must approve every line before launch.",
- "approved_by": null,
- "approved_on": null,
+ "status": "Reviewed by a doctor in December 2026. If a line changes, a doctor must check it again.",
+ "approved_by": "A doctor (MBBS, MD, DMLT). SuperShyft holds the name and registration number",
+ "approved_on": "2026-12",
  "lead": {"iron":["ferritin","tsat","iron"],"b12":["b12"],"vitd":["vitd"],"sugar":["hba1c","fbs"],"lipid":["ldl","tg","nonhdl","hdl"],"liver":["bilt","alb"],"salts":["na"],"thyroid":["t4","tsh"],"kidney":["creat"],"inflam":["hscrp","crp"],"urine":["uepi"],"hormones":[],"food":["hcy"],"markers":[],"other":[]},
  "goals": {
   "iron": {"title":"Bring your iron up","icon":"drop","markers":["hb","ferritin","tsat","iron"],"test_again_weeks":12,"steps":[{"id":"iron1","do":"Keep chai and coffee an hour away from meals","why":"Tea with food holds on to iron before you can use it"},{"id":"iron2","do":"Add a ferritin test to your next blood test","why":"It shows how much iron your body has saved"}]},

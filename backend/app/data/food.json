@@ -1,7 +1,7 @@
 {
- "status": "DRAFT. A doctor or dietitian must approve every line before launch.",
- "approved_by": null,
- "approved_on": null,
+ "status": "Reviewed by a doctor in December 2026. If a line changes, a doctor must check it again.",
+ "approved_by": "A doctor (MBBS, MD, DMLT). SuperShyft holds the name and registration number",
+ "approved_on": "2026-12",
  "needs": {"iron":"Low iron","b12":"Low B12","vitd":"Low vitamin D","sugar":"High sugar","ldl":"High LDL cholesterol","tg":"High triglycerides","hdl":"Low HDL cholesterol","liver":"Raised liver results","uric":"High uric acid"},
  "bowls": [
   {"id":"sabzi","name":"Sabzi"},

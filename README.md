@@ -2,7 +2,7 @@
 
 Upload a lab report and get **BloodBoard**: every result on one page, explained in plain words. Built for reports from any Indian lab.
 
-**Status: test version.** No doctor has approved the explanations or the "see a doctor first" limits. Do not use it with real customers yet.
+**Status: test version.** A doctor reviewed the explanations, the "see a doctor first" limits, the foods and the action plan in December 2026. If any of them change, a doctor must check them again. Answers from MedGemma are not part of that review.
 
 ## How a report is read
 
@@ -119,9 +119,9 @@ python -m app.names add "vitamin b 12 level" b12      # a person approves the ma
 | `backend/app/advice.py` | Step 5: borderline, thali, action plan |
 | `backend/app/explain.py` | Steps 6 and 7 |
 | `backend/app/data/registry.json` | 120 biomarkers: canonical ID, names, unit, believable limits |
-| `backend/app/data/doctor_first.json` | Draft urgent limits. **A doctor must approve these** |
-| `backend/app/data/food.json` | Draft foods for the thali. **A doctor or dietitian must approve these** |
-| `backend/app/data/plan.json` | Draft goals and steps. **A doctor must approve these** |
+| `backend/app/data/doctor_first.json` | Urgent limits, reviewed December 2026. **A doctor must check any change** |
+| `backend/app/data/food.json` | Foods for the thali, reviewed December 2026. **A doctor must check any change** |
+| `backend/app/data/plan.json` | Goals and steps, reviewed December 2026. **A doctor must check any change** |
 | `backend/app/data/library.json` | Explanations, from the CURA medical library 2.3 |
 | `backend/app/data/samples.json` | The two sample reports, names removed |
 | `web/components/bloodboard/BloodBoard.jsx` | BloodBoard, as one React component |

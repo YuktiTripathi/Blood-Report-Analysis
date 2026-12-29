@@ -1572,6 +1572,14 @@ html:has(.bloodboard) {
   object-fit: cover;
   object-position: top;
 }
+.bloodboard #doors .orb {
+  width: 96px;
+  height: 96px;
+  margin: 0 0 8px;
+}
+.bloodboard #doors .orb i {
+  display: none;
+}
 .bloodboard #doors p {
   color: var(--soft);
   font-size: 16px;
@@ -1594,7 +1602,8 @@ html:has(.bloodboard) {
   .bloodboard #doors button {
     padding: 15px;
   }
-  .bloodboard #doors .ic {
+  .bloodboard #doors .ic,
+  .bloodboard #doors .orb {
     width: 72px;
     height: 72px;
   }

@@ -57,7 +57,7 @@ def sums(by: dict) -> list[dict]:
     return out
 
 def crosses(m: dict) -> bool | None:
-    """Past a draft "see a doctor first" limit? None means it could not be checked, which is never the same as no."""
+    """Past a "see a doctor first" limit? None means it could not be checked, which is never the same as no."""
     for l in FIRST["limits"]:
         if l["key"] == m["key"] and m.get("number") is not None:
             v = m.get("standard")

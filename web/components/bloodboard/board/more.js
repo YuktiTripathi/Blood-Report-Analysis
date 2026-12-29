@@ -1,4 +1,4 @@
-// Topics, icons and lifestyle questions for the visual layer. Wording is a draft for clinical review.
+// Topics, icons and lifestyle questions for the visual layer.
 export const I = {
   battery:
     '<rect class="f" x="8" y="16" width="28" height="18" rx="4"/><path d="M8 20a4 4 0 014-4h20a4 4 0 014 4v10a4 4 0 01-4 4H12a4 4 0 01-4-4zM36 22h4v6h-4M14 22v6"/>',
@@ -61,7 +61,7 @@ export const I = {
 };
 export const icon = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 48 48" aria-hidden="true">${I[n]}</svg>`;
 
-// Each story: line, picture, what it can lead to over time, what helps. Draft wording for clinical review.
+// Each story: line, picture, what it can lead to over time, what helps.
 export const T = {
   iron: {
     ic: "drop",
@@ -767,7 +767,7 @@ export const SPOTS = [
   ["inflam", 238, 410, "l", 50],
 ];
 
-// Short cards: what it does, what yours means, one step. dir is the direction the words are written for. Drafts, not yet approved by a doctor.
+// Short cards: what it does, what yours means, one step. dir is the direction the words are written for.
 export const CARD = {
   iron: {
     dir: "low",
@@ -871,4 +871,4 @@ I.aim =
   '<circle class="f" cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3"/>';
 
 // Action plan: up to three goals from this person's own results. Each has a number to aim for, two exact steps and a time to check again.
-// Steps: [id, what to do, how or why]. Drafts, for a doctor to approve. Food is left to the thali.
+// Steps: [id, what to do, how or why]. Food is left to the thali.
