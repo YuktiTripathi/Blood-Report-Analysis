@@ -51,7 +51,9 @@ export default function Overview() {
             </div>
             <div className="les" id="les" />
             <p className="soft sm" style={{ marginTop: "24px" }}>
-              Skip anything you are allergic to or were told to avoid. Pregnant or on medicines? Ask your doctor first.
+              {"Skip anything you are allergic to or were told to avoid. "}
+              <span id="pgn">Pregnant or on medicines?</span>
+              {" Ask your doctor first."}
             </p>
           </div>
         </div>

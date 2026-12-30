@@ -2,7 +2,7 @@ import { build, SYSTEMS, NAME_RX } from "./report";
 import { REPORTS, C, TESTS } from "./data";
 import { X, XU } from "./words";
 import { T, LEAD, PART, SPOTS, CARD, NEED, ORBIT, I, FORM, icon, has, NINE } from "./more";
-import { deepOf, RED, HOW, CAP, PIC } from "./deep";
+import { deepOf, RED, HOW, CAP, DD, PIC } from "./deep";
 import { TIPS, HEAD } from "./tips";
 import { Living } from "./living";
 import { Flow } from "./flow";
@@ -1816,7 +1816,62 @@ export const start = (root, { api: API, assets }) => {
 
   // ---------- reading a report ----------
   let timer = 0;
+  // Explanations are written for everyone. On a man's report, the parts about periods and pregnancy are left out. Hormone and pregnancy tests keep their full text.
+  const HERS = /pregnan|menstru|menopaus|breastfeed|(?<!set |long |longer )\bperiods?\b/i,
+    KEEP = /^(testo|dheas|prl|lh|fsh|afp|ca125|igf|cort)$/;
+  const him = (s) =>
+    s
+      .replace(/low iron from heavy periods or low iron intake/, "low iron intake")
+      .replace(/such as heavy periods or blood loss/, "such as blood loss")
+      .replace(/ including heavy periods/, "")
+      .replace(/through heavy periods or the gut/, "through the gut")
+      .replace(/^Heavy periods or (other )?blood loss$/, "Blood loss")
+      .replace(/, such as heavy periods$/, "")
+      .replace(/include heavy periods, pregnancy, /, "include ")
+      .replace(/^Pregnancy or hormone/, "Hormone")
+      .replace(/Pregnancy or hormone pills can also/, "Hormone pills can also")
+      .replace(/changes in periods or mood/, "changes in mood")
+      .replace(/, periods, mood/, ", mood")
+      .replace(/ferritin, periods, and/, "ferritin and")
+      .replace(/ and you were not on your period/, "")
+      .replace(/ (during|or during) pregnancy(, with| or with)/, " with")
+      .replace(/ or during pregnancy/, "")
+      .replace(/, except in pregnancy or before/, ", except before")
+      .replace(/children, teenagers and pregnant women/, "children and teenagers")
+      .replace(/ and affect periods and pregnancy/, "")
+      .replace(/, and matters especially before and during pregnancy/, "")
+      .replace(/, pregnancy( or|,)/, "$1")
+      .replace(/ and in women\b/, "")
+      .replace(/ and women\b/, "")
+      .split(/(?<=[.!?])\s+/)
+      .filter((z) => !HERS.test(z))
+      .join(" ");
+  const hisCopy = (o) =>
+    typeof o === "string"
+      ? him(o)
+      : Array.isArray(o)
+        ? o
+            .map((x) => {
+              const y = hisCopy(x);
+              return Array.isArray(x) && x.length && y.length < x.length && x.every((z) => typeof z === "string") && x.length <= 3
+                ? null
+                : y;
+            })
+            .filter((y) => y !== null && y !== "")
+        : o && typeof o === "object"
+          ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, hisCopy(v)]))
+          : o;
+  // The full text is kept on each list, so it is still whole when a person leaves this page and comes back
+  const FULL = Symbol.for("full text");
+  const TEXTS = [C, T, X, DD, HOW, CARD],
+    BOTH = TEXTS.map((t) => (t[FULL] ??= { ...t })),
+    HIS = BOTH.map((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, KEEP.test(k) || k === "hormones" ? v : hisCopy(v)])));
+  const speakTo = (man) => {
+    TEXTS.forEach((t, i) => Object.assign(t, (man ? HIS : BOTH)[i]));
+    $("#pgn").textContent = man ? "On medicines?" : "Pregnant or on medicines?";
+  };
   const read = (rep) => {
+    speakTo(sexOf(rep) === "m");
     R = build(rep);
     ({ M, by, off } = R);
     part = null;
@@ -2297,14 +2352,14 @@ export const start = (root, { api: API, assets }) => {
       "Show this to a doctor soon. Food alone may not be enough",
     ],
     [
-      11,
+      12,
       "Low",
       "Your blood is carrying less oxygen than it should",
       "Tired by evening, breathless on stairs",
       "Rajma, palak and lemon. Keep chai an hour away from meals",
     ],
     [
-      12,
+      13,
       "A little low",
       "Your blood is carrying slightly less oxygen than it could",
       "Often nothing, or a bit more tired than usual",
@@ -2322,9 +2377,9 @@ export const start = (root, { api: API, assets }) => {
     const v = (+$("#dm").value).toFixed(1),
       s = SAYS.find((x) => v < x[0]);
     $("#hq").textContent = $("#sv").textContent = v;
-    $("#sf").textContent = v < 12 ? "L" : "";
+    $("#sf").textContent = v < 13 ? "L" : "";
     $("#dmv").textContent = s[1];
-    $("#demo").classList.toggle("ok", v >= 12);
+    $("#demo").classList.toggle("ok", v >= 13);
     $("#dm").setAttribute("aria-valuetext", `${v}, ${s[1]}`);
     $("#dms").innerHTML = ["What it means", "You may notice", "What helps"]
       .map((k, i) => `<div><dt>${k}</dt><dd>${s[i + 2]}</dd></div>`)
@@ -2347,7 +2402,7 @@ export const start = (root, { api: API, assets }) => {
       .map((i) => `<div>${pic("food-" + i[0])}<span>${i[1]}</span></div>`)
       .join("");
     $("#nx").innerHTML = [
-      ["real-blood", "Haemoglobin, 10.5 to 12"],
+      ["real-blood", "Haemoglobin, 10.5 to 13"],
       ["real-vitamins", "B12, under 148 to 187"],
       ["real-heart", "LDL, 124 to 100"],
       ["obj-vial", "Test again in 3 months"],

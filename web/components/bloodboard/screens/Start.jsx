@@ -90,7 +90,7 @@ export default function Start({ assets }) {
                 <span>
                   <b id="sv">10.5</b> <b id="sf">L</b>
                 </span>
-                <span>12.0 to 15.0</span>
+                <span>13.0 to 17.0</span>
                 <span>g/dL</span>
               </div>
             </div>
@@ -99,14 +99,14 @@ export default function Start({ assets }) {
             <p style={{ fontWeight: "600" }}>BloodBoard says</p>
             <strong id="dmv" />
             <div className="ba">
-              <input type="range" id="dm" min="9" max="15" step="0.1" defaultValue="10.5" aria-label="Drag to change haemoglobin" />
+              <input type="range" id="dm" min="10" max="16" step="0.1" defaultValue="10.5" aria-label="Drag to change haemoglobin" />
             </div>
             <p className="drg">Drag the dot to try another number</p>
             <dl id="dms" aria-live="polite" />
           </div>
         </div>
         <p className="soft sm" style={{ marginTop: "18px" }}>
-          Example for an adult woman. Ranges differ by lab, so we always use the one printed on your report
+          Example for an adult man. Ranges differ by lab, so we always use the one printed on your report
         </p>
       </section>
       <section className="wrap" id="what-you-get" style={{ paddingBottom: "60px" }}>
@@ -117,7 +117,7 @@ export default function Start({ assets }) {
             <h3>
               Meet BloodBoard
               <br />
-              Every result, on one page you can touch
+              Your personal body health dashboard
             </h3>
           </div>
           <div className="path">

@@ -119,6 +119,7 @@ def advise(judged: dict, answers: dict | None = None) -> dict:
     base = {"borderline_percent": BORDERLINE, "approved": bool(FOOD["approved_by"] and PLAN["approved_by"]), "need_names": NEEDS, "doctor_for": doctor_reasons(by, S)}
     if judged["first"]: return {**base, "doctor_first": True, "thali": None, "goals": [], "later": [], "doctor_line": []}
     G, later = goals(by, S, a); line = []
+    if judged.get("sex") == "male": G = [{**g, "steps": [s for s in g["steps"] if "periods" not in s["do"]]} for g in G]  # a man has no cycle day to note
     for i in base["doctor_for"]:  # one line for all of them, naming the results
         g = "ldl" if i == "lipid" else i; k = next((k for k in GOALS.get(g, {}).get("markers", []) if k in by and by[k]["status"] in OFF), None) or main_result(next(s for s in S if s["id"] == i), by)
         if k not in line: line.append(k)

@@ -17,7 +17,7 @@ def make(r: dict) -> bytes:
     f = io.BytesIO(); nm = lambda m: BY[m["key"]]["name"]; off = [m for m in r["results"] if m["status"] in ("low", "high", "diff")]; chk = [m for m in r["results"] if m["status"] == "check"]; rest = [m for m in r["results"] if m["status"] in ("in", "none")]
     uo = [u for u in r["unknown"] if u["status"] in ("low", "high", "diff", "check")]; un = [u for u in r["unknown"] if u not in uo]
     E = [Paragraph("BloodBoard", T), Paragraph(f"{len(r['results'])} results explained, {len(off)} outside the lab's range. Health education, not a diagnosis.", B)]
-    if r["first"]: E += [Paragraph("Please show this to a doctor today", ParagraphStyle("r", parent=H, textColor=RED)), Paragraph(escape(", ".join(nm(m) + " " + m["value"] + " " + m["unit"] for m in r["results"] if m["key"] in r["first"])) + ". These are far outside the range. The limits used are a draft and not yet approved by a doctor.", B)]
+    if r["first"]: E += [Paragraph("Please show this to a doctor today", ParagraphStyle("r", parent=H, textColor=RED)), Paragraph(escape(", ".join(nm(m) + " " + m["value"] + " " + m["unit"] for m in r["results"] if m["key"] in r["first"])) + ". These are far outside the range.", B)]
     if off: E += [Paragraph("Outside the range", H), table(off, nm)]
     A = r.get("advice") or {}
     if A.get("goals"):
@@ -28,7 +28,7 @@ def make(r: dict) -> bytes:
             E += [Paragraph(f"<b>{escape(g['title'])}</b>{escape(aim)}", B), *[Paragraph("- " + escape(f"{s['do']}. {s['why']}."), B) for s in g["steps"]], Paragraph(when, B), Spacer(1, 6)]
         if A["doctor_line"]: E.append(Paragraph(escape("One doctor visit is worth it for " + ", ".join(nm(m) for m in r["results"] if m["key"] in A["doctor_line"]) + "."), B))
         t = A["thali"]["veg"]; best = sorted((b for b in t.get("bowls", []) if b["score"] > 0), key=lambda b: -b["score"])[:5]
-        if best: E += [Paragraph("Foods that suit these results", H), Paragraph(escape(", ".join(b["pick"]["name"] for b in best) + ". Skip anything you are allergic to or were told to avoid. Pregnant or on medicines? Ask your doctor first."), B)]
+        if best: E += [Paragraph("Foods that suit these results", H), Paragraph(escape(", ".join(b["pick"]["name"] for b in best) + ". Skip anything you are allergic to or were told to avoid. " + ("On" if r.get("sex") == "male" else "Pregnant or on") + " medicines? Ask your doctor first."), B)]
         if t.get("stop"): E += [Paragraph("Food", H), Paragraph("Ask your doctor before changing food. Some healthy foods may not suit these results.", B)]
     if chk: E += [Paragraph("Please check these on your report", H), Paragraph("We could not read these numbers with certainty.", B), Spacer(1, 4), table(chk, nm)]
     if uo: E += [Paragraph("Also outside range or not certain, without an explanation yet", H), table(uo, lambda u: u["printed_name"])]
