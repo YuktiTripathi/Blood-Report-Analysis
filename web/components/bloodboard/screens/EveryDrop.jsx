@@ -8,10 +8,10 @@ export default function EveryDrop() {
           <div className="fbar" style={{ margin: "0" }}>
             <div>
               <h2 id="plh">Grab a drop. See what follows.</h2>
-              <p className="soft" style={{ marginTop: "8px", fontSize: "18px" }}>
+              <p className="soft" style={{ marginTop: "8px", fontSize: "17px" }}>
                 Each drop is one of your results. Drag it, throw it, or tap it.
               </p>
-              <p style={{ marginTop: "10px", fontSize: "18px", fontWeight: "600", display: "flex", alignItems: "center", gap: "10px" }}>
+              <p style={{ marginTop: "10px", fontSize: "17px", fontWeight: "600", display: "flex", alignItems: "center", gap: "10px" }}>
                 <i aria-hidden="true" style={{ flex: "none", width: "16px", height: "16px", borderRadius: "50%", background: "#7fcfc7" }} />
                 The small green ones are in range
               </p>

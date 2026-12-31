@@ -80,7 +80,7 @@ export default function Start({ assets }) {
               <span id="hq">10.5</span>
               {" even mean?"}
             </h2>
-            <p style={{ fontSize: "19px", marginTop: "14px", maxWidth: "38ch" }}>
+            <p style={{ fontSize: "20px", marginTop: "14px", maxWidth: "38ch" }}>
               Your lab gives you a number and a range. We tell you what it means for your day
             </p>
             <div className="slip">
@@ -114,6 +114,7 @@ export default function Start({ assets }) {
         <div className="gets">
           <div>
             <img src={`${assets}/img/figure.webp`} alt="" />
+            <svg className="scan" id="scan" viewBox="0 0 832 1300" aria-hidden="true" />
             <h3>
               Meet BloodBoard
               <br />
@@ -174,7 +175,7 @@ export default function Start({ assets }) {
       </section>
       <section className="dk last">
         <div className="wrap">
-          <h2 style={{ fontSize: "clamp(30px,4.4vw,54px)" }}>Have a report? Let it talk</h2>
+          <h2 style={{ fontSize: "var(--f30-60)" }}>Have a report? Let it talk</h2>
           <div className="acts" style={{ justifyContent: "center" }}>
             <button className="btn" data-up="">
               Upload my report

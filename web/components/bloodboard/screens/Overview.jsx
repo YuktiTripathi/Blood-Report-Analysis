@@ -11,7 +11,7 @@ export default function Overview() {
                 <div className="sw2" id="sw" role="group" aria-label="Choose a report" />
               </div>
               <p className="soft sm" id="who" style={{ marginTop: "12px" }} />
-              <h1 id="dh1" style={{ marginTop: "6px", fontSize: "clamp(28px,2.9vw,40px)" }} />
+              <h1 id="dh1" style={{ marginTop: "6px", fontSize: "var(--f30-40)" }} />
               <div className="go1" id="go1" />
               <div className="big3 b3" id="counts" style={{ marginTop: "20px" }} />
               <div className="chips" id="good" style={{ marginTop: "18px" }} />
@@ -26,7 +26,7 @@ export default function Overview() {
       <section id="first" hidden />
       <section className="wrap band" id="s-parts">
         <h2 id="pth" />
-        <p className="soft" id="ptp" style={{ marginTop: "8px", fontSize: "18px" }} />
+        <p className="soft" id="ptp" style={{ marginTop: "8px", fontSize: "17px" }} />
         <div className="tabs pt" id="tabs" role="group" aria-label="Body parts" />
         <div id="cards" aria-live="polite" />
         <div id="okp" />
@@ -62,7 +62,7 @@ export default function Overview() {
         <div className="nh">
           <div>
             <h2 id="nxh">Your Immediate Action Plan</h2>
-            <p className="soft" id="nxp" style={{ marginTop: "6px", fontSize: "18px" }} />
+            <p className="soft" id="nxp" style={{ marginTop: "6px", fontSize: "17px" }} />
           </div>
           <p className="pg" id="npg" aria-live="polite" />
         </div>

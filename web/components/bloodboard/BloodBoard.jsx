@@ -40,6 +40,8 @@ export default function BloodBoard({ api = "/api", assets = "/bloodboard" }) {
       <BioAi />
       <AskCura />
       <div id="ov" hidden />
+      <nav id="dock" aria-label="On this page" />
+      <div id="tip" aria-hidden="true" />
       <footer className="dk">
         <div className="wrap" style={{ paddingBlock: "26px" }}>
           <p className="soft sm">SuperShyft can help you understand your results, it is not a diagnosis</p>

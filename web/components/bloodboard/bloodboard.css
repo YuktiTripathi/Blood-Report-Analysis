@@ -13,6 +13,12 @@
 }
 .bloodboard {
   color-scheme: light;
+  --f30-60: 60px;
+  --f24-40: 40px;
+  --f40-60: 60px;
+  --f30-40: 40px;
+  --f13-15: 15px;
+  --f24-30: 30px;
   --bg: #fff;
   --ink: #063533;
   --soft: #4c6462;
@@ -81,15 +87,15 @@ html:has(.bloodboard) {
   text-wrap: balance;
 }
 .bloodboard h1 {
-  font-size: clamp(32px, 4.2vw, 54px);
+  font-size: var(--f30-60);
   font-weight: 650;
 }
 .bloodboard h2 {
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: var(--f24-40);
   font-weight: 650;
 }
 .bloodboard h3 {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -242,7 +248,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .xnote {
   margin-top: 16px;
-  font-size: 16px;
+  font-size: 17px;
   max-width: 70ch;
   color: #cfe3e0;
 }
@@ -350,7 +356,7 @@ html:has(.bloodboard) {
   border-radius: 99px;
   background: #eef5f3;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .looks button[aria-pressed="true"] {
   background: #063533;
@@ -366,11 +372,11 @@ html:has(.bloodboard) {
   border-radius: 20px;
   justify-items: start;
   text-align: start;
-  font: 400 16px/1.35 "DM Sans";
+  font: 400 17px/1.35 "DM Sans";
 }
 .bloodboard .opts.lst b {
   display: block;
-  font: 600 18px/1.25 Sora;
+  font: 600 17px/1.25 Sora;
   margin-bottom: 3px;
 }
 @media (max-width: 860px) {
@@ -398,7 +404,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .qh1 {
   display: block;
-  font: 600 19px/1.3 Sora;
+  font: 600 20px/1.3 Sora;
   margin-bottom: 12px;
 }
 .bloodboard .qg .opts {
@@ -460,7 +466,7 @@ html:has(.bloodboard) {
   }
   .bloodboard .opts.pcs9 button {
     min-height: 104px;
-    font-size: 14.5px;
+    font-size: 15px;
     padding: 10px 6px;
   }
   .bloodboard .opts.pcs9 .ic {
@@ -472,7 +478,7 @@ html:has(.bloodboard) {
   }
   .bloodboard .pills button {
     padding: 8px 16px;
-    font-size: 16px;
+    font-size: 17px;
   }
   .bloodboard .qg {
     margin-top: 22px;
@@ -509,14 +515,14 @@ html:has(.bloodboard) {
   gap: 8px;
 }
 .bloodboard .nb small {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: #cfe3e0;
 }
 .bloodboard .qt.nm1 {
   width: 92px;
   text-align: center;
-  font: 650 22px Sora;
+  font: 650 24px Sora;
   padding: 8px;
 }
 .bloodboard .ug {
@@ -531,7 +537,7 @@ html:has(.bloodboard) {
   padding: 6px 16px;
   border-radius: 99px;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .nr1 > .us {
   box-shadow: inset 0 0 0 1.5px #ffffff66;
@@ -544,7 +550,7 @@ html:has(.bloodboard) {
   grid-column: 2;
   color: #ffb3bf;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .nw:empty {
   display: none;
@@ -577,6 +583,16 @@ html:has(.bloodboard) {
   .bloodboard #bio .nine div {
     font-size: 17px;
     gap: 14px;
+  }
+}
+@media (max-width: 860px) {
+  .bloodboard {
+    --f30-60: 30px;
+    --f24-40: 24px;
+    --f40-60: 40px;
+    --f30-40: 30px;
+    --f13-15: 13px;
+    --f24-30: 24px;
   }
 }
 .bloodboard .sr {
@@ -658,7 +674,7 @@ html:has(.bloodboard) {
   background: radial-gradient(#0d524d, #042624);
 }
 .bloodboard .demo {
-  font-size: 14px;
+  font-size: 15px;
   background: #021a18f7;
   color: #cfe3e0;
   text-align: center;
@@ -709,7 +725,7 @@ html:has(.bloodboard) {
   border-radius: 99px;
   text-decoration: none;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
   white-space: nowrap;
   color: #cfe3e0;
 }
@@ -743,7 +759,7 @@ html:has(.bloodboard) {
   border-radius: 99px;
   text-decoration: none;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
   white-space: nowrap;
   color: #cfe3e0;
 }
@@ -765,7 +781,7 @@ html:has(.bloodboard) {
     gap: 0;
   }
   .bloodboard .bar nav a {
-    font-size: 13.5px;
+    font-size: 13px;
     padding: 12px 4px;
     flex: 1 1 auto;
     text-align: center;
@@ -783,7 +799,7 @@ html:has(.bloodboard) {
   padding: 26px 0 72px;
 }
 .bloodboard .top h1 {
-  font-size: clamp(36px, 5.2vw, 68px);
+  font-size: var(--f40-60);
   max-width: 17ch;
   margin: auto;
 }
@@ -832,7 +848,7 @@ html:has(.bloodboard) {
   background: #e8f5f2;
 }
 .bloodboard .drop b {
-  font: 650 27px/1.15 Sora;
+  font: 650 30px/1.15 Sora;
 }
 .bloodboard .drop input {
   position: absolute;
@@ -962,7 +978,7 @@ html:has(.bloodboard) {
 .bloodboard .pc .pl2 span {
   display: block;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   margin-top: 4px;
 }
@@ -1063,7 +1079,7 @@ html:has(.bloodboard) {
 }
 .bloodboard #demo strong {
   display: block;
-  font: 650 clamp(30px, 3.6vw, 42px)/1.15 Sora;
+  font: 650 var(--f30-40)/1.15 Sora;
   color: var(--c);
   transition: color 0.3s;
   margin-top: 8px;
@@ -1083,7 +1099,7 @@ html:has(.bloodboard) {
   gap: 14px;
   padding: 13px 0;
   border-top: 1px solid #ffffff26;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.4;
   min-height: 77px;
   align-items: center;
@@ -1091,7 +1107,7 @@ html:has(.bloodboard) {
 .bloodboard #dms dt {
   color: #8fd3cd;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard #dms dd {
   margin: 0;
@@ -1106,7 +1122,7 @@ html:has(.bloodboard) {
   color: #3d4745;
 }
 .bloodboard .slip p {
-  font-size: 14px;
+  font-size: 15px;
   margin-bottom: 8px;
 }
 .bloodboard .slip div {
@@ -1115,7 +1131,7 @@ html:has(.bloodboard) {
   gap: 4px 18px;
   justify-content: space-between;
   font:
-    500 16px/1.4 ui-monospace,
+    500 17px/1.4 ui-monospace,
     Menlo,
     Consolas,
     monospace;
@@ -1228,7 +1244,7 @@ html:has(.bloodboard) {
   left: 28px;
   right: 28px;
   bottom: 28px;
-  font-size: 28px;
+  font-size: 30px;
   z-index: 1;
 }
 .bloodboard .gets > div:first-child img {
@@ -1241,7 +1257,7 @@ html:has(.bloodboard) {
   mask: linear-gradient(#000 45%, transparent 74%);
 }
 .bloodboard .gets h3 {
-  font-size: 23px;
+  font-size: 24px;
 }
 .bloodboard .gets .ic {
   width: 74px;
@@ -1280,7 +1296,7 @@ html:has(.bloodboard) {
     min-height: 400px;
   }
   .bloodboard .gets h3 {
-    font-size: 19px;
+    font-size: 20px;
   }
 }
 .bloodboard .last {
@@ -1349,12 +1365,12 @@ html:has(.bloodboard) {
   opacity: 1;
 }
 .bloodboard .stages b {
-  font: 600 19px/1.4 Sora;
+  font: 600 20px/1.4 Sora;
 }
 .bloodboard .stages p {
   grid-column: 2;
   color: var(--soft);
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .tick {
   width: 26px;
@@ -1394,7 +1410,7 @@ html:has(.bloodboard) {
   border-radius: 12px;
   margin: 18px 0;
   padding: 18px;
-  font-size: 18px;
+  font-size: 17px;
 }
 .bloodboard .crop i {
   font-style: normal;
@@ -1435,7 +1451,7 @@ html:has(.bloodboard) {
   }
 }
 .bloodboard .rdc b {
-  font: 650 62px/1 Sora;
+  font: 650 60px/1 Sora;
   letter-spacing: -0.04em;
 }
 .bloodboard .rdc span {
@@ -1465,7 +1481,7 @@ html:has(.bloodboard) {
   transform: translateX(22px);
 }
 .bloodboard #confirm .rdt {
-  font-size: 26px;
+  font-size: 24px;
 }
 @media (max-width: 480px) {
   .bloodboard .rdh {
@@ -1476,10 +1492,10 @@ html:has(.bloodboard) {
     height: 168px;
   }
   .bloodboard .rdc b {
-    font-size: 48px;
+    font-size: 40px;
   }
   .bloodboard .rdc span {
-    font-size: 16px;
+    font-size: 17px;
   }
   .bloodboard .rdo {
     justify-items: center !important;
@@ -1496,7 +1512,7 @@ html:has(.bloodboard) {
   gap: 16px;
 }
 .bloodboard .rd1 b {
-  font: 650 64px/1 Sora;
+  font: 650 60px/1 Sora;
   color: #cc203b;
 }
 .bloodboard .rd1 h3 {
@@ -1511,7 +1527,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .rdu b {
   display: block;
-  font: 600 18px/1.3 Sora;
+  font: 600 17px/1.3 Sora;
   margin-bottom: 3px;
 }
 @media (max-width: 800px) {
@@ -1582,7 +1598,7 @@ html:has(.bloodboard) {
 }
 .bloodboard #doors p {
   color: var(--soft);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.4;
 }
 @media (min-width: 861px) {
@@ -1644,12 +1660,12 @@ html:has(.bloodboard) {
   gap: 14px;
 }
 .bloodboard .big3 strong {
-  font: 650 46px/1 Sora;
+  font: 650 40px/1 Sora;
   display: block;
   letter-spacing: -0.04em;
 }
 .bloodboard .big3 button:first-child strong {
-  font-size: 66px;
+  font-size: 60px;
 }
 .bloodboard .big3 span {
   font-weight: 550;
@@ -1749,7 +1765,7 @@ html:has(.bloodboard) {
   height: 52px;
 }
 .bloodboard .four .n {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   background: #fbe3e6;
   color: #b11d34;
@@ -1800,7 +1816,7 @@ html:has(.bloodboard) {
 }
 @media (max-width: 420px) {
   .bloodboard .bar nav a {
-    font-size: 12.5px;
+    font-size: 13px;
   }
 }
 @media (max-width: 480px) {
@@ -1845,7 +1861,7 @@ html:has(.bloodboard) {
   padding: 10px 16px;
   border-radius: 18px;
   background: #ffffff14;
-  font: 600 18px/1.2 Sora;
+  font: 600 17px/1.2 Sora;
   min-height: 66px;
 }
 .bloodboard .tabs button:hover {
@@ -1924,7 +1940,7 @@ html:has(.bloodboard) {
   font-size: 20px;
 }
 .bloodboard .tile p {
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .rk {
   background: #fbe3e6;
@@ -2084,7 +2100,7 @@ html:has(.bloodboard) {
   border-radius: 99px;
   background: #fff;
   flex: 1 1 220px;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .grp {
   margin-top: 28px;
@@ -2118,10 +2134,10 @@ html:has(.bloodboard) {
   line-height: 1.25;
 }
 .bloodboard .row .v b {
-  font: 650 19px/1.2 Sora;
+  font: 650 20px/1.2 Sora;
 }
 .bloodboard .row .v small {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--soft);
 }
 @media (max-width: 720px) {
@@ -2265,7 +2281,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .tabs small {
   display: block;
-  font: 500 14px "DM Sans";
+  font: 500 15px "DM Sans";
   margin-top: 3px;
 }
 .bloodboard #flow {
@@ -2290,7 +2306,7 @@ html:has(.bloodboard) {
   padding: 8px 18px;
   background: #ffffff1f;
   color: #fff;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .pcap {
   display: flex;
@@ -2299,7 +2315,7 @@ html:has(.bloodboard) {
   flex-wrap: wrap;
   min-height: 64px;
   margin-top: 14px;
-  font-size: 18px;
+  font-size: 17px;
 }
 .bloodboard .pcap .btn {
   min-height: 44px;
@@ -2345,7 +2361,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .mks b {
   display: block;
-  font: 650 23px/1.1 Sora;
+  font: 650 24px/1.1 Sora;
 }
 .bloodboard .mks span {
   font-weight: 600;
@@ -2382,7 +2398,7 @@ html:has(.bloodboard) {
   color: var(--high);
 }
 .bloodboard .wt h2 {
-  font-size: clamp(28px, 3.4vw, 42px);
+  font-size: var(--f30-40);
   margin-top: 14px;
 }
 .bloodboard .say {
@@ -2390,7 +2406,7 @@ html:has(.bloodboard) {
   margin-top: 4px;
 }
 .bloodboard .wt .big {
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.45;
   margin-top: 14px;
   max-width: 40ch;
@@ -2403,7 +2419,7 @@ html:has(.bloodboard) {
   border-radius: 20px;
   padding: 14px 18px;
   margin-top: 18px;
-  font-size: 18px;
+  font-size: 17px;
   max-width: 520px;
 }
 .bloodboard .lik .ic {
@@ -2434,7 +2450,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .pic p {
   font-weight: 600;
-  font-size: 18px;
+  font-size: 17px;
   min-height: 1.5em;
 }
 .bloodboard .pic .seg button {
@@ -2534,7 +2550,7 @@ html:has(.bloodboard) {
   background: #eef5f3;
   border-radius: 6px 22px 22px 6px;
   padding: 18px 20px;
-  font-size: 17.5px;
+  font-size: 17px;
   line-height: 1.45;
 }
 .bloodboard #why details {
@@ -2545,7 +2561,7 @@ html:has(.bloodboard) {
 }
 .bloodboard #why summary {
   font-weight: 650;
-  font-size: 18px;
+  font-size: 17px;
   padding: 13px 0;
   cursor: pointer;
   display: flex;
@@ -2580,7 +2596,7 @@ html:has(.bloodboard) {
   padding-inline-start: 20px;
   display: grid;
   gap: 10px;
-  font-size: 18px;
+  font-size: 17px;
 }
 .bloodboard #myth {
   background: #dff0ea;
@@ -2608,7 +2624,7 @@ html:has(.bloodboard) {
   margin-bottom: 6px;
 }
 .bloodboard #stay {
-  font-size: 18.5px;
+  font-size: 20px;
   margin-top: 16px;
   max-width: 70ch;
 }
@@ -2655,7 +2671,7 @@ html:has(.bloodboard) {
   height: 52px;
 }
 .bloodboard .do h3 {
-  font-size: 19px;
+  font-size: 20px;
 }
 .bloodboard .do p {
   margin-top: 3px;
@@ -2670,7 +2686,7 @@ html:has(.bloodboard) {
   color: #0d4a3a;
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
 }
 @media (max-width: 560px) {
@@ -2793,7 +2809,7 @@ html:has(.bloodboard) {
   margin-bottom: 8px;
 }
 .bloodboard .rh .tile h3 {
-  font-size: 18px;
+  font-size: 17px;
 }
 .bloodboard .two {
   display: grid;
@@ -2892,12 +2908,12 @@ html:has(.bloodboard) {
 }
 .bloodboard .rings b {
   font-weight: 650;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.2;
   margin-top: 4px;
 }
 .bloodboard .rings small {
-  font-size: 14px;
+  font-size: 15px;
   opacity: 0.8;
 }
 @media (max-width: 860px) {
@@ -2986,14 +3002,14 @@ html:has(.bloodboard) {
 }
 .bloodboard .rn {
   font-weight: 600;
-  font-size: 15.5px;
+  font-size: 15px;
   color: #063533;
 }
 .bloodboard .rv {
   color: #063533;
 }
 .bloodboard .rv b {
-  font: 650 27px/1.1 Sora;
+  font: 650 30px/1.1 Sora;
 }
 .bloodboard .rt.low .rv b {
   color: #a81932;
@@ -3005,7 +3021,7 @@ html:has(.bloodboard) {
   color: #a81932;
 }
 .bloodboard .rs2 {
-  font-size: 14.5px;
+  font-size: 15px;
   display: flex;
   gap: 6px;
   align-items: center;
@@ -3038,7 +3054,7 @@ html:has(.bloodboard) {
     padding: 13px;
   }
   .bloodboard .rv b {
-    font-size: 23px;
+    font-size: 24px;
   }
 }
 .bloodboard .pw {
@@ -3070,7 +3086,7 @@ html:has(.bloodboard) {
   color: #a9d8d2;
 }
 .bloodboard #thali .cen b {
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard #thali button {
   position: absolute;
@@ -3086,7 +3102,7 @@ html:has(.bloodboard) {
   gap: 2px;
   text-align: center;
   font-weight: 650;
-  font-size: clamp(12px, 1.15vw, 14.5px);
+  font-size: var(--f13-15);
   line-height: 1.1;
   transition:
     transform 0.2s,
@@ -3124,7 +3140,7 @@ html:has(.bloodboard) {
   margin-top: 18px;
 }
 .bloodboard #food h4 {
-  font: 600 18px Sora;
+  font: 600 17px Sora;
   margin-top: 26px;
   color: #ff9aa8;
 }
@@ -3149,7 +3165,7 @@ html:has(.bloodboard) {
 }
 .bloodboard #food li b {
   font-weight: 600;
-  font-size: 18.5px;
+  font-size: 20px;
   display: block;
   line-height: 1.3;
 }
@@ -3170,7 +3186,7 @@ html:has(.bloodboard) {
   }
   .bloodboard #thali button {
     width: 25%;
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .bloodboard #thali .cen {
     inset: 35%;
@@ -3213,7 +3229,7 @@ html:has(.bloodboard) {
   color: #b11d34;
 }
 .bloodboard .tl h3 {
-  font-size: 21px;
+  font-size: 20px;
   margin: 4px 0 6px;
 }
 .bloodboard .tl ul {
@@ -3244,7 +3260,7 @@ html:has(.bloodboard) {
   padding-inline-start: 22px;
   display: grid;
   gap: 8px;
-  font-size: 18px;
+  font-size: 17px;
 }
 .bloodboard #half {
   display: grid;
@@ -3269,7 +3285,7 @@ html:has(.bloodboard) {
 }
 .bloodboard #half small {
   color: #a9c6c2;
-  font-size: 14px;
+  font-size: 15px;
 }
 .bloodboard #half.got div {
   border-style: solid;
@@ -3316,10 +3332,10 @@ html:has(.bloodboard) {
 }
 .bloodboard .big3.b3 strong,
 .bloodboard .big3.b3 button:first-child strong {
-  font-size: 42px;
+  font-size: 40px;
 }
 .bloodboard .big3.b3 span {
-  font-size: 15.5px;
+  font-size: 15px;
 }
 .bloodboard .tabs.pt button {
   flex: 0 1 auto;
@@ -3364,7 +3380,7 @@ html:has(.bloodboard) {
   color: #cc203b;
 }
 .bloodboard .cd h3 {
-  font-size: 26px;
+  font-size: 24px;
 }
 .bloodboard .cd .hd p {
   display: flex;
@@ -3374,7 +3390,7 @@ html:has(.bloodboard) {
   font-weight: 600;
 }
 .bloodboard .cd .vl {
-  font: 650 19px Sora;
+  font: 650 20px Sora;
   color: #063533;
 }
 .bloodboard .cd dl {
@@ -3391,11 +3407,11 @@ html:has(.bloodboard) {
 .bloodboard .cd dt {
   font-weight: 650;
   color: #4c6462;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .cd dd {
   margin: 0;
-  font-size: 18.5px;
+  font-size: 20px;
   line-height: 1.4;
 }
 .bloodboard .cd .st1 {
@@ -3422,7 +3438,7 @@ html:has(.bloodboard) {
   padding: 8px 22px;
 }
 .bloodboard .inn {
-  font-size: 16px;
+  font-size: 17px;
   color: #4c6462;
 }
 .bloodboard .gz {
@@ -3490,7 +3506,7 @@ html:has(.bloodboard) {
   background: var(--g);
   color: #fff;
   font-weight: 650;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -3514,7 +3530,7 @@ html:has(.bloodboard) {
   margin-top: 30px;
 }
 .bloodboard .nr h3 {
-  font-size: 22px;
+  font-size: 24px;
 }
 .bloodboard .nr > p {
   margin-top: 4px;
@@ -3529,7 +3545,7 @@ html:has(.bloodboard) {
   margin-top: 10px;
 }
 .bloodboard #okp .chip {
-  font-size: 16.5px;
+  font-size: 17px;
   padding: 9px 17px;
 }
 .bloodboard .dn {
@@ -3578,7 +3594,7 @@ html:has(.bloodboard) {
   color: #cc203b;
 }
 .bloodboard .dn h3 {
-  font-size: 22px;
+  font-size: 24px;
   margin-bottom: 6px;
 }
 .bloodboard .dn .one {
@@ -3595,7 +3611,7 @@ html:has(.bloodboard) {
   padding: 13px 16px;
   margin-top: 10px;
   min-height: 60px;
-  font: 600 17.5px/1.3 "DM Sans";
+  font: 600 17px/1.3 "DM Sans";
 }
 .bloodboard .tk1 i {
   flex: none;
@@ -3631,7 +3647,7 @@ html:has(.bloodboard) {
   margin-top: 0;
 }
 .bloodboard .dr .insr p {
-  font-size: 16.5px;
+  font-size: 17px;
   padding: 14px 16px;
 }
 .bloodboard .dr .mks {
@@ -3649,14 +3665,14 @@ html:has(.bloodboard) {
     gap: 12px;
   }
   .bloodboard .cd h3 {
-    font-size: 23px;
+    font-size: 24px;
   }
   .bloodboard .cd dl div {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
   .bloodboard .cd dd {
-    font-size: 17.5px;
+    font-size: 17px;
   }
   .bloodboard .dn.v2 .tk1 > .ic {
     display: none;
@@ -3673,10 +3689,10 @@ html:has(.bloodboard) {
   }
   .bloodboard .big3.b3 strong,
   .bloodboard .big3.b3 button:first-child strong {
-    font-size: 34px;
+    font-size: 30px;
   }
   .bloodboard .big3.b3 span {
-    font-size: 14px;
+    font-size: 15px;
   }
 }
 .bloodboard .mks button.low:not([aria-pressed="true"]) {
@@ -3687,7 +3703,7 @@ html:has(.bloodboard) {
   white-space: nowrap;
 }
 .bloodboard .cd .vl {
-  font-size: 19px;
+  font-size: 20px;
 }
 .bloodboard .urgent2 {
   background: #fbe3e6;
@@ -3707,7 +3723,7 @@ html:has(.bloodboard) {
   border-radius: 99px;
   padding: 6px 15px;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
   background: #561f2b;
   color: #ffb3bf;
 }
@@ -3716,7 +3732,7 @@ html:has(.bloodboard) {
   color: #ffc56e;
 }
 .bloodboard #thali button {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.15;
 }
 .bloodboard #thali button.gold:not([aria-pressed="true"]) {
@@ -3730,7 +3746,7 @@ html:has(.bloodboard) {
 .bloodboard #food .by {
   color: #8fd3cd;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard #food h3 {
   font-size: 30px;
@@ -3757,7 +3773,7 @@ html:has(.bloodboard) {
   padding-top: 22px;
 }
 .bloodboard .les h3 {
-  font-size: 21px;
+  font-size: 20px;
   color: #ff9aa8;
 }
 .bloodboard .les div {
@@ -3775,7 +3791,7 @@ html:has(.bloodboard) {
 .bloodboard .les small {
   display: block;
   font-weight: 500;
-  font-size: 14.5px;
+  font-size: 15px;
   color: #bcd5d1;
 }
 @media (max-width: 860px) {
@@ -3831,7 +3847,7 @@ html:has(.bloodboard) {
   height: 68px;
 }
 .bloodboard .gl h3 {
-  font-size: 23px;
+  font-size: 24px;
   line-height: 1.2;
 }
 .bloodboard .aim {
@@ -3848,18 +3864,18 @@ html:has(.bloodboard) {
   display: grid;
 }
 .bloodboard .aim small {
-  font-size: 14px;
+  font-size: 15px;
   color: #bcd9d5;
 }
 .bloodboard .aim b {
-  font: 650 28px/1.15 Sora;
+  font: 650 30px/1.15 Sora;
   color: #ff9aa8;
 }
 .bloodboard .aim .to b {
   color: #8fd3cd;
 }
 .bloodboard .aim .to span {
-  font-size: 14px;
+  font-size: 15px;
   color: #8fd3cd;
 }
 .bloodboard .aim i {
@@ -3904,7 +3920,7 @@ html:has(.bloodboard) {
   gap: 10px;
   align-items: center;
   margin-top: auto !important;
-  font-size: 16.5px;
+  font-size: 17px;
   color: #0d4a3a;
 }
 .bloodboard .ck1 .ic {
@@ -3943,7 +3959,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .docl p > b {
   display: block;
-  font: 600 19px Sora;
+  font: 600 20px Sora;
   margin-bottom: 6px;
 }
 .bloodboard .docl .chip {
@@ -4037,7 +4053,7 @@ html:has(.bloodboard) {
 .bloodboard .go1 .btn {
   min-height: 60px;
   padding: 14px 32px;
-  font-size: 19px;
+  font-size: 20px;
 }
 .bloodboard .sf {
   display: grid;
@@ -4056,7 +4072,7 @@ html:has(.bloodboard) {
   color: #6d1020;
   border-radius: 22px;
   padding: 18px;
-  font: 600 18px/1.25 Sora;
+  font: 600 17px/1.25 Sora;
 }
 .bloodboard .fl .ic {
   display: block;
@@ -4075,7 +4091,7 @@ html:has(.bloodboard) {
   border-radius: 16px;
   padding: 12px 18px;
   font-weight: 600;
-  font-size: 17.5px;
+  font-size: 17px;
 }
 .bloodboard #redf {
   margin-top: 22px !important;
@@ -4115,7 +4131,7 @@ html:has(.bloodboard) {
   max-width: 36ch;
 }
 .bloodboard #quest h2 {
-  font-size: clamp(30px, 4vw, 50px);
+  font-size: var(--f30-40);
   max-width: 18ch;
 }
 .bloodboard .qo2 {
@@ -4136,7 +4152,7 @@ html:has(.bloodboard) {
   align-content: center;
   gap: 12px;
   text-align: center;
-  font: 600 18px/1.25 Sora;
+  font: 600 17px/1.25 Sora;
   transition: transform 0.18s;
 }
 .bloodboard .qo2 button:hover {
@@ -4172,7 +4188,7 @@ html:has(.bloodboard) {
   color: #ff8b9b;
 }
 .bloodboard .lnk b {
-  font: 600 19px/1.25 Sora;
+  font: 600 20px/1.25 Sora;
 }
 .bloodboard .lnk i {
   height: 4px;
@@ -4214,7 +4230,7 @@ html:has(.bloodboard) {
   grid-template-rows: auto 1fr auto;
 }
 .bloodboard .two2 h3 {
-  font-size: 25px;
+  font-size: 24px;
 }
 .bloodboard .two2 > div {
   grid-template-columns: auto minmax(0, 1fr);
@@ -4275,18 +4291,18 @@ html:has(.bloodboard) {
   align-items: center;
 }
 .bloodboard .bt h1 {
-  font-size: clamp(34px, 4.3vw, 56px);
+  font-size: var(--f30-60);
   max-width: 14ch;
 }
 .bloodboard .b1 {
-  font-size: 23px;
+  font-size: 24px;
   line-height: 1.4;
   color: #bcd9d5;
   margin-top: 20px;
   max-width: 32ch;
 }
 .bloodboard .b2 {
-  font-size: 18.5px;
+  font-size: 20px;
   margin-top: 16px;
   max-width: 46ch;
 }
@@ -4327,7 +4343,7 @@ html:has(.bloodboard) {
   margin: 36px 0 30px;
 }
 .bloodboard .b3h {
-  font-size: 26px;
+  font-size: 24px;
 }
 .bloodboard .dis {
   display: grid;
@@ -4350,13 +4366,6 @@ html:has(.bloodboard) {
   height: 44px;
   color: #8fd3cd;
   margin-bottom: 10px;
-}
-.bloodboard .dis i {
-  font:
-    normal 32px/1.15 "Apple Color Emoji",
-    "Segoe UI Emoji",
-    "Noto Color Emoji",
-    sans-serif;
 }
 .bloodboard .dis b {
   font: 600 20px Sora;
@@ -4398,7 +4407,7 @@ html:has(.bloodboard) {
     margin: 0;
   }
   .bloodboard .dis i {
-    font-size: 28px;
+    font-size: 30px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4420,7 +4429,7 @@ html:has(.bloodboard) {
   display: flex;
   gap: 14px;
   align-items: center;
-  font: 600 18px/1.25 Sora;
+  font: 600 17px/1.25 Sora;
 }
 .bloodboard .nine .ic {
   width: 44px;
@@ -4430,7 +4439,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .nine small {
   display: block;
-  font: 500 14.5px "DM Sans";
+  font: 500 15px "DM Sans";
   color: #4c6462;
   margin-top: 2px;
 }
@@ -4456,7 +4465,7 @@ html:has(.bloodboard) {
   }
   .bloodboard .fl div {
     padding: 14px;
-    font-size: 16.5px;
+    font-size: 17px;
   }
   .bloodboard .two2 {
     grid-template-columns: minmax(0, 1fr);
@@ -4482,7 +4491,7 @@ html:has(.bloodboard) {
   }
   .bloodboard .qo2 button {
     min-height: 130px;
-    font-size: 15.5px;
+    font-size: 15px;
     padding: 12px 6px;
   }
   .bloodboard .qo2 .ic {
@@ -4498,7 +4507,7 @@ html:has(.bloodboard) {
     padding: 16px 8px;
   }
   .bloodboard .lnk b {
-    font-size: 16px;
+    font-size: 17px;
   }
   .bloodboard .lnk .ic {
     width: 44px;
@@ -4555,7 +4564,7 @@ html:has(.bloodboard) {
   align-content: center;
   gap: 16px;
   text-align: center;
-  font: 600 18px/1.25 Sora;
+  font: 600 17px/1.25 Sora;
   transition: transform 0.18s;
   color: #063533;
 }
@@ -4586,10 +4595,10 @@ html:has(.bloodboard) {
   justify-content: space-between;
   align-items: baseline;
   font-weight: 600;
-  font-size: 18px;
+  font-size: 17px;
 }
 .bloodboard .sl output {
-  font: 650 34px/1 Sora;
+  font: 650 30px/1 Sora;
   color: #cc203b;
 }
 .bloodboard .sl input {
@@ -4619,7 +4628,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .qside #qcap {
   color: #fff;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.35;
   min-height: 2.7em;
   margin-top: 12px;
@@ -4634,7 +4643,7 @@ html:has(.bloodboard) {
   min-height: 44px;
   padding: 6px 10px;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 17px;
   text-decoration: underline;
 }
 .bloodboard .qfly {
@@ -4653,7 +4662,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .qside b {
   display: block;
-  font: 650 44px/1 Sora;
+  font: 650 40px/1 Sora;
 }
 .bloodboard .qside p {
   font-weight: 600;
@@ -4683,15 +4692,15 @@ html:has(.bloodboard) {
     height: 250px;
   }
   .bloodboard .qside b {
-    font-size: 34px;
+    font-size: 30px;
     align-self: end;
   }
   .bloodboard .qside #qcap {
-    font-size: 16px;
+    font-size: 17px;
     margin-top: 8px;
   }
   .bloodboard .qside #qnote {
-    font-size: 14px;
+    font-size: 15px;
   }
   .bloodboard #qplay {
     justify-self: start;
@@ -4704,7 +4713,7 @@ html:has(.bloodboard) {
   .bloodboard .opts button {
     min-height: 150px;
     padding: 16px 10px;
-    font-size: 16px;
+    font-size: 17px;
   }
   .bloodboard .opts .ic {
     width: 60px;
@@ -4759,7 +4768,7 @@ html:has(.bloodboard) {
 }
 .bloodboard .linkr .rs p {
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .see {
   background: radial-gradient(90% 70% at 50% 34%, #0f5a54 0, #063533 46%, #042624 100%);
@@ -4900,10 +4909,10 @@ html:has(.bloodboard) {
     margin-bottom: 10px;
   }
   .bloodboard #hello .cubig b {
-    font-size: 18px;
+    font-size: 17px;
   }
   .bloodboard #hello .cubig span {
-    font-size: 16px;
+    font-size: 17px;
     margin-top: 4px;
   }
 }
@@ -4919,7 +4928,7 @@ html:has(.bloodboard) {
   overflow: hidden;
 }
 .bloodboard .rail h1 {
-  font-size: 32px;
+  font-size: 30px;
 }
 .bloodboard .rail .lead {
   margin-top: 8px;
@@ -4997,7 +5006,7 @@ html:has(.bloodboard) {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .dots4 {
   display: flex;
@@ -5014,7 +5023,7 @@ html:has(.bloodboard) {
   background: #0f766c;
 }
 .bloodboard #hello h2 {
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: var(--f24-30);
 }
 .bloodboard .cubig {
   display: grid;
@@ -5041,12 +5050,12 @@ html:has(.bloodboard) {
   margin-bottom: 16px;
 }
 .bloodboard .cubig b {
-  font: 600 19px/1.25 Sora;
+  font: 600 20px/1.25 Sora;
 }
 .bloodboard .cubig span {
   margin-top: 8px;
   color: #4d6663;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.4;
 }
 .bloodboard .log {
@@ -5114,7 +5123,7 @@ html:has(.bloodboard) {
   border-radius: 22px;
   box-shadow: inset 0 0 0 1.5px #7d9a96;
   font-weight: 550;
-  font-size: 16px;
+  font-size: 17px;
   text-align: start;
 }
 .bloodboard .fu button:hover,
@@ -5127,7 +5136,7 @@ html:has(.bloodboard) {
   padding: 24px;
 }
 .bloodboard .cbox h3 {
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.25;
 }
 .bloodboard .cbox > p {
@@ -5260,10 +5269,10 @@ html:has(.bloodboard) {
     height: 64px;
   }
   .bloodboard .rail h1 {
-    font-size: 25px;
+    font-size: 24px;
   }
   .bloodboard .rail .lead {
-    font-size: 16px;
+    font-size: 17px;
     margin-top: 4px;
   }
 }
@@ -5287,7 +5296,7 @@ html:has(.bloodboard) {
     padding: 10px 0 12px;
   }
   .bloodboard .ask .sm {
-    font-size: 14px;
+    font-size: 15px;
     margin-top: 6px;
   }
 }
@@ -5371,7 +5380,7 @@ html:has(.bloodboard) {
   border-radius: 50%;
   background: #ffffff1f;
   text-align: center;
-  font-size: 22px;
+  font-size: 24px;
 }
 .bloodboard .db {
   padding: 22px 24px 40px;
@@ -5422,14 +5431,14 @@ html:has(.bloodboard) {
 .bloodboard details p,
 .bloodboard details ul {
   margin-bottom: 12px;
-  font-size: 16px;
+  font-size: 17px;
 }
 .bloodboard .fax {
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 0 0 1px #d3e2df;
   padding: 14px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .bloodboard .fax table {
   width: 100%;
@@ -5601,6 +5610,803 @@ html:has(.bloodboard) {
   .bloodboard #bio .nine img {
     width: 72px;
     height: 72px;
+  }
+}
+
+/* Motion and touch. One set of curves for the whole page: --eo to arrive, --eio to move, --ed for sheets. Movement only says where something came from, or how far a result is. */
+.bloodboard {
+  --eo: cubic-bezier(0.23, 1, 0.32, 1);
+  --eio: cubic-bezier(0.77, 0, 0.175, 1);
+  --ed: cubic-bezier(0.32, 0.72, 0, 1);
+}
+.bloodboard button,
+.bloodboard .btn {
+  transition:
+    scale 0.16s var(--eo),
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.bloodboard button:active:not(:disabled),
+.bloodboard a.btn:active,
+.bloodboard .drop:active .btn {
+  scale: 0.97;
+}
+.bloodboard #thali button {
+  transition:
+    transform 0.2s var(--eo),
+    background-color 0.2s,
+    scale 0.16s var(--eo);
+}
+/* the pill that slides to what you chose */
+.bloodboard #nav a,
+.bloodboard #sw button,
+.bloodboard #diet button,
+.bloodboard #tabs button {
+  position: relative;
+  isolation: isolate;
+}
+.bloodboard .pl {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.bloodboard #nav a[aria-current],
+.bloodboard #sw button[aria-pressed="true"],
+.bloodboard #diet button[aria-pressed="true"],
+.bloodboard #tabs button[aria-pressed="true"] {
+  background: none;
+  z-index: 1;
+}
+.bloodboard #nav .pl,
+.bloodboard #sw .pl,
+.bloodboard #diet .pl {
+  background: #fff;
+}
+.bloodboard #tabs .pl {
+  background: #063533;
+}
+.bloodboard #tabs button[aria-pressed="true"],
+.bloodboard #tabs button[aria-pressed="true"] small {
+  color: #fff;
+}
+/* first page */
+@keyframes bb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+.bloodboard .top h1 {
+  animation: bb-rise 0.7s var(--eo) backwards;
+}
+.bloodboard .top .lead {
+  animation: bb-rise 0.7s 0.08s var(--eo) backwards;
+}
+@property --ba {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.bloodboard .upc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 4px;
+  pointer-events: none;
+  background: conic-gradient(from var(--ba), transparent 0 72%, #ffcf87 90%, #fff 97%, transparent);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  animation: bb-beam 4.2s 0.9s linear 3;
+}
+.bloodboard .upc:has(.over)::after {
+  animation: bb-beam 1.6s linear infinite;
+}
+@keyframes bb-beam {
+  0% {
+    --ba: 0deg;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    --ba: 360deg;
+    opacity: 0;
+  }
+}
+@media (min-width: 861px) {
+  @keyframes bb-deal {
+    from {
+      opacity: 0;
+      transform: translateX(var(--dx)) scale(0.92);
+    }
+  }
+  .bloodboard .upc {
+    animation: bb-upc 0.6s var(--eo) backwards;
+  }
+  @keyframes bb-upc {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(24px) scale(0.97);
+    }
+  }
+  .bloodboard .pc {
+    animation: bb-deal 0.8s 0.22s var(--eo) backwards;
+    transition:
+      transform 0.45s var(--eo),
+      translate 0.7s var(--eo);
+  }
+  .bloodboard .pc.a {
+    --dx: 300px;
+  }
+  .bloodboard .pc.c {
+    --dx: -300px;
+  }
+  .bloodboard .pc.b {
+    --dx: 420px;
+    animation-delay: 0.34s;
+  }
+  .bloodboard .pc.d {
+    --dx: -420px;
+    animation-delay: 0.34s;
+  }
+}
+.bloodboard .scan {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  width: 86%;
+  aspect-ratio: 832/1300;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.bloodboard .scan .bar1 {
+  opacity: 0;
+}
+.bloodboard .scan .sp1 {
+  opacity: 0;
+}
+.bloodboard .scan.go .bar1 {
+  animation: bb-scan 2.2s 0.15s var(--eio);
+}
+@keyframes bb-scan {
+  0% {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(880px);
+  }
+}
+.bloodboard .scan.go .sp1 {
+  opacity: 1;
+  transition: opacity 0.4s calc(var(--y) * 2.1s + 0.2s) var(--eo);
+}
+.bloodboard .scan rect.lb {
+  fill: #063533e6;
+  stroke: #8fd3cd66;
+  stroke-width: 2;
+}
+.bloodboard .scan text {
+  font: 600 33px "DM Sans";
+  fill: #fff;
+}
+.bloodboard .path li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 35px;
+  top: 50%;
+  width: 4px;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(#0f766c, #cc203b);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.7s var(--eio);
+}
+.bloodboard .path li.on:not(:last-child)::after {
+  transform: none;
+}
+.bloodboard .path li .ic {
+  transition: box-shadow 0.4s var(--eo);
+}
+.bloodboard .path li.on .ic {
+  box-shadow: 0 0 0 3px #0f766c;
+}
+@media (max-width: 860px) {
+  .bloodboard .path li:not(:last-child)::after {
+    left: 26px;
+  }
+}
+/* the ring of results */
+.bloodboard .stage .tk {
+  transform-origin: 500px 360px;
+  transition:
+    transform 0.22s var(--eo),
+    opacity 0.25s,
+    stroke-width 0.15s;
+}
+.bloodboard .stage .tk:hover {
+  stroke-width: inherit;
+}
+.bloodboard .stage.wake .tk {
+  animation: bb-tk 0.5s var(--eo) backwards;
+  animation-delay: calc(var(--i) * 11ms);
+}
+@keyframes bb-tk {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+.bloodboard .stage.wake .spot {
+  animation: bb-spt 0.5s var(--eo) backwards;
+  animation-delay: calc(0.45s + var(--i) * 70ms);
+}
+@keyframes bb-spt {
+  from {
+    opacity: 0;
+  }
+}
+.bloodboard .stage .bm1 {
+  stroke-dasharray: 14 100;
+  stroke-dashoffset: 15;
+  opacity: 0;
+}
+.bloodboard .stage.wake .bm1 {
+  animation: bb-bm1 1s calc(1s + var(--i) * 70ms) var(--eio);
+}
+.bloodboard .spot:hover .bm1 {
+  animation: bb-bm1 0.8s var(--eio);
+}
+@keyframes bb-bm1 {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 15;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: -100;
+  }
+}
+.bloodboard .stage[data-only="off"] .tk:not(.k-off),
+.bloodboard .stage[data-only="near"] .tk:not(.k-near),
+.bloodboard .stage[data-only="in"] .tk:not(.k-in) {
+  opacity: 0.14;
+}
+.bloodboard #tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 35;
+  pointer-events: none;
+  background: #fff;
+  color: #063533;
+  border-radius: 14px;
+  padding: 9px 14px;
+  font-size: 15px;
+  line-height: 1.3;
+  box-shadow: 0 10px 30px #0007;
+  max-width: 240px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+.bloodboard #tip.on {
+  opacity: 1;
+  visibility: visible;
+}
+.bloodboard #tip b {
+  display: block;
+  font-weight: 650;
+}
+.bloodboard #tip em {
+  font-style: normal;
+  font-weight: 600;
+  color: #1d6a4f;
+}
+.bloodboard #tip .off {
+  color: #b11d34;
+}
+.bloodboard #tip .near {
+  color: #7a4606;
+}
+.bloodboard #tip .none {
+  color: #4c6462;
+}
+/* light follows the pointer */
+@media (hover: hover) and (pointer: fine) {
+  .bloodboard .dis div,
+  .bloodboard .big3 button {
+    position: relative;
+    isolation: isolate;
+  }
+  .bloodboard .dis div::before,
+  .bloodboard .big3 button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(170px at var(--px, 50%) var(--py, 50%), #8fd3cd4d, transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .bloodboard .dis div:hover::before,
+  .bloodboard .big3 button:hover::before {
+    opacity: 1;
+  }
+}
+/* a last card with no partner takes the whole row */
+@media (min-width: 980px) {
+  .bloodboard .cds > .cd:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+    grid-template: "h d" auto "g d" 1fr "b d" auto/minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 56px;
+  }
+  .bloodboard .cds > .cd:last-child:nth-child(odd) > .hd {
+    grid-area: h;
+  }
+  .bloodboard .cds > .cd:last-child:nth-child(odd) > div:nth-child(2) {
+    grid-area: g;
+  }
+  .bloodboard .cds > .cd:last-child:nth-child(odd) > dl {
+    grid-area: d;
+    align-content: center;
+    border-inline-start: 1px solid #06353322;
+    padding-inline-start: 44px;
+  }
+  .bloodboard .cds > .cd:last-child:nth-child(odd) > .btns {
+    grid-area: b;
+  }
+}
+/* where am I on this long page */
+.bloodboard #dock {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 15;
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 99px;
+  background: #042624e6;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: #cfe3e0;
+  box-shadow:
+    0 14px 40px #0006,
+    inset 0 0 0 1px #ffffff26;
+  transform: translate(-50%, 90px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.35s var(--eo),
+    opacity 0.25s,
+    visibility 0.35s;
+}
+.bloodboard #dock.on {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+}
+.bloodboard #dock button {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  padding: 6px 18px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.bloodboard #dock button[aria-current] {
+  color: #063533;
+  z-index: 1;
+}
+.bloodboard #dock .pl {
+  background: #fff;
+}
+@media (max-width: 860px) {
+  .bloodboard #dock {
+    left: auto;
+    right: 8px;
+    bottom: auto;
+    top: 10px;
+    z-index: 21;
+    padding: 2px;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transform: translateY(-14px);
+  }
+  .bloodboard #dock.on {
+    transform: none;
+  }
+  .bloodboard #dock button {
+    padding: 6px clamp(9px, 3.4vw, 14px);
+    font-size: 15px;
+  }
+}
+/* lifestyle flowing into the body */
+.bloodboard .bm {
+  stroke-dasharray: 9 100;
+  stroke-dashoffset: 9;
+  stroke-width: 4;
+  stroke-linecap: round;
+  fill: none;
+  animation: bb-bm 3.2s linear infinite;
+}
+@keyframes bb-bm {
+  0% {
+    stroke-dashoffset: 9;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  80%,
+  to {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+/* sheet: from the side on a computer, from the bottom on a phone */
+.bloodboard .scrim {
+  animation: bb-spt 0.3s var(--eo);
+}
+.bloodboard .dr {
+  animation: bb-drx 0.42s var(--ed);
+}
+@keyframes bb-drx {
+  from {
+    transform: translateX(100%);
+  }
+}
+.bloodboard .dlg {
+  animation: bb-dlg 0.25s var(--eo);
+}
+@keyframes bb-dlg {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.bloodboard #ov.still .dr,
+.bloodboard #ov.still .scrim {
+  animation: none;
+}
+.bloodboard .grab {
+  display: none;
+}
+@media (max-width: 860px) {
+  .bloodboard .dr {
+    inset: auto 0 0;
+    width: 100%;
+    height: calc(100% - 44px);
+    border-radius: 26px 26px 0 0;
+    animation-name: bb-dry;
+  }
+  @keyframes bb-dry {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .bloodboard .grab {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 30px;
+    margin-bottom: -30px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .bloodboard .grab::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 9px;
+    width: 44px;
+    height: 5px;
+    margin-left: -22px;
+    border-radius: 9px;
+    background: #ffffff8c;
+  }
+  .bloodboard .dr .dh {
+    padding-top: 28px;
+  }
+}
+.bloodboard .log > * {
+  animation: bb-ans 0.32s var(--eo) backwards;
+}
+@keyframes bb-ans {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloodboard button:active:not(:disabled),
+  .bloodboard a.btn:active {
+    scale: 1;
+  }
+  .bloodboard .bm,
+  .bloodboard .stage .bm1,
+  .bloodboard .upc::after {
+    display: none;
+  }
+}
+
+/* Text sizes: 13 only for the food bowls and the phone tabs, 15 small, 17 reading, 20 lead, 24 card title, 30 and 40 headings, 60 first line */
+.bloodboard small {
+  font-size: 15px;
+}
+.bloodboard .mini {
+  display: none;
+}
+.bloodboard .fd {
+  display: none;
+}
+@media (min-width: 861px) {
+  .bloodboard .dash {
+    grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+  }
+}
+.bloodboard .dis img.rl {
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  grid-row: auto;
+}
+.bloodboard .dis div {
+  padding: 16px 22px 20px;
+}
+@media (max-width: 860px) {
+  .bloodboard .fd {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-inline-start: auto;
+    border-radius: 50%;
+    background: #fff;
+    color: #063533;
+  }
+  .bloodboard .fd::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .bloodboard .fd svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(180deg);
+    transition: transform 0.25s var(--eo);
+  }
+  .bloodboard .shut .fd svg {
+    transform: none;
+  }
+  .bloodboard .cd .hd,
+  .bloodboard .gl .gh {
+    position: relative;
+  }
+  .bloodboard .cd.shut > :not(.hd),
+  .bloodboard .gl.shut > :not(.gh) {
+    display: none;
+  }
+  .bloodboard .cd.shut,
+  .bloodboard .gl.shut {
+    padding: 14px 16px;
+    border-radius: 24px;
+  }
+  .bloodboard .cd.shut .hd > .og {
+    width: 52px;
+    height: 52px;
+  }
+  .bloodboard .gl.shut .gh .og {
+    width: 48px;
+    height: 48px;
+  }
+  .bloodboard .cd.shut h3 {
+    font-size: 20px;
+  }
+  .bloodboard .gl.shut h3 {
+    font-size: 20px;
+  }
+  .bloodboard .shut .mini {
+    display: block;
+    font: 500 15px/1.35 "DM Sans";
+    letter-spacing: 0;
+    color: #4c6462;
+    margin-top: 3px;
+  }
+  .bloodboard .gls {
+    gap: 10px;
+  }
+  .bloodboard .cd dl > div:first-child {
+    display: none;
+  }
+  .bloodboard .cds {
+    margin-top: 16px;
+  }
+  .bloodboard .cd:not(.shut) .hd > .og {
+    width: 68px;
+    height: 68px;
+  }
+  .bloodboard .band {
+    padding-block: 34px;
+  }
+  .bloodboard #tabs {
+    margin-top: 16px;
+  }
+  .bloodboard .nh + .dn,
+  .bloodboard .gls {
+    margin-top: 18px;
+  }
+  .bloodboard #diet {
+    flex-wrap: nowrap;
+  }
+  .bloodboard #diet button {
+    padding: 8px 13px;
+    white-space: nowrap;
+    font-size: 15px;
+  }
+  .bloodboard .two2 {
+    margin-top: 20px;
+    gap: 12px;
+  }
+  .bloodboard .two2 > div {
+    padding: 18px;
+    gap: 8px;
+  }
+  .bloodboard .two2 img.rl {
+    width: 60px;
+    height: 60px;
+  }
+  .bloodboard .dis div {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    padding: 12px 16px;
+    column-gap: 14px;
+  }
+  .bloodboard .dis img.rl {
+    width: 54px;
+    height: 54px;
+    grid-row: span 2;
+  }
+  .bloodboard .dis span {
+    grid-column: 2;
+  }
+  .bloodboard .cd .vl {
+    font-size: 17px;
+  }
+  .bloodboard .cd.shut h3 {
+    font-size: 17px;
+  }
+  .bloodboard .gl.shut h3 {
+    font-size: 17px;
+  }
+  .bloodboard .cd.shut .hd,
+  .bloodboard .gl.shut .gh {
+    gap: 12px;
+  }
+  .bloodboard .cd.shut .chip {
+    min-height: 26px;
+    padding: 1px 9px;
+  }
+  .bloodboard .cd.shut .hd p {
+    gap: 2px 8px;
+  }
+  .bloodboard .cd {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+  .bloodboard .nr .rts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bloodboard .nr .rt {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+  }
+  .bloodboard .nr .rt .rn,
+  .bloodboard .nr .rt .rs2 {
+    grid-column: auto;
+  }
+  .bloodboard #good .chip {
+    padding-inline: 9px;
+    min-height: 36px;
+  }
+  .bloodboard #good {
+    gap: 5px;
+  }
+  .bloodboard #stage {
+    width: 88%;
+    margin: auto;
+  }
+  .bloodboard .ned {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .bloodboard .ned span {
+    padding: 4px 11px;
+    font-size: 15px;
+  }
+  .bloodboard .pw {
+    margin-top: 18px;
+    gap: 18px;
+  }
+  .bloodboard #thali {
+    max-width: 320px;
+  }
+  .bloodboard #gring {
+    margin-top: 10px !important;
+  }
+  .bloodboard .les {
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+  .bloodboard .les p {
+    padding: 9px 13px;
+    line-height: 1.3;
+  }
+  .bloodboard #hcta > .soft:first-of-type {
+    display: none;
+  }
+  .bloodboard #hcta > .soft.sm {
+    display: none;
+  }
+  .bloodboard #hcta .two2 > div:first-child > p:first-of-type {
+    display: none;
+  }
+  .bloodboard .pc {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .bloodboard .pc.b .dots {
+    grid-template-columns: repeat(9, 1fr);
+    gap: 8px;
+  }
+  .bloodboard .pc.b p {
+    margin-top: auto !important;
+    padding-top: 14px;
+  }
+  .bloodboard .pc .ln {
+    flex: 1;
+    align-content: center;
+  }
+  .bloodboard .pc ol {
+    flex: 1;
+    align-content: space-evenly;
   }
 }
 

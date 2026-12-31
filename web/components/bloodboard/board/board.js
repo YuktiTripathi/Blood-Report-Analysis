@@ -182,13 +182,16 @@ export const start = (root, { api: API, assets }) => {
   const ov = $("#ov");
   let back = null;
   const openOv = (html) => {
+    ov.classList.toggle("still", !ov.hidden);
     if (ov.hidden) back = document.activeElement;
     ov.innerHTML = `<div class="scrim" data-close></div>${html}`;
+    $(".dr", ov)?.insertAdjacentHTML("afterbegin", `<i class="grab" aria-hidden="true"></i>`);
     ov.hidden = false;
     document.body.style.overflow = "hidden";
     $("[role=dialog]", ov).focus();
   };
-  const closeOv = () => {
+  const closeOv = (from) => {
+    leave(typeof from === "string" ? from : "");
     ov.hidden = true;
     ov.innerHTML = "";
     document.body.style.overflow = "";
@@ -241,8 +244,8 @@ export const start = (root, { api: API, assets }) => {
         t = T[f.id],
         ids = f.id === "other" ? [id] : order(f),
         wy = li ? (m.st === "low" ? li.fl : li.fh) : [];
-      return openOv(`<section class="dr" role="dialog" aria-modal="true" aria-label="${m.name}" tabindex="-1"><div class="dh dk"><button class="x" data-close aria-label="Close">×</button><h2 style="font-size:25px;padding-top:8px">${m.name}</h2>${d?.say ? `<p class="soft">Say it: ${d.say}</p>` : ""}<p style="font:650 46px/1.2 Sora;margin-top:10px">${esc(m.val)} <small style="font:500 17px DM Sans">${m.unit}</small></p>${gauge(m, 1)}${labRange(m, 1)}<p style="margin-top:10px">${far(m)}</p></div>
-  <div class="db">${ids.length > 1 ? `<div><h3>All ${ids.length} results in this story</h3><div class="mks" role="group" aria-label="Results in this story">${ids.map((i) => `<button data-mk="${i}" aria-pressed="${i === id}" class="${cls(by[i])}"><b>${esc(by[i].val)}</b><span>${by[i].short}</span></button>`).join("")}</div></div>` : ""}<div><h3>What is it?</h3><p style="font-size:18px">${esc(what(m))}</p></div>
+      return openOv(`<section class="dr" role="dialog" aria-modal="true" aria-label="${m.name}" tabindex="-1"><div class="dh dk"><button class="x" data-close aria-label="Close">×</button><h2 style="font-size:24px;padding-top:8px">${m.name}</h2>${d?.say ? `<p class="soft">Say it: ${d.say}</p>` : ""}<p style="font:650 40px/1.2 Sora;margin-top:10px">${esc(m.val)} <small style="font:500 17px DM Sans">${m.unit}</small></p>${gauge(m, 1)}${labRange(m, 1)}<p style="margin-top:10px">${far(m)}</p></div>
+  <div class="db">${ids.length > 1 ? `<div><h3>All ${ids.length} results in this story</h3><div class="mks" role="group" aria-label="Results in this story">${ids.map((i) => `<button data-mk="${i}" aria-pressed="${i === id}" class="${cls(by[i])}"><b>${esc(by[i].val)}</b><span>${by[i].short}</span></button>`).join("")}</div></div>` : ""}<div><h3>What is it?</h3><p style="font-size:17px">${esc(what(m))}</p></div>
   ${d ? `<div><h3>What you may notice</h3><ul class="dl">${d.f.map((z) => `<li><span><b>${z[1]}</b>${z[2]}</span></li>`).join("")}</ul></div>` : ""}${dirT(m) || d ? `<div><h3>${m.st === "diff" ? "What does it mean?" : `What does ${dirW(m)} mean?`}</h3><p>${esc(dirT(m) || d.n)}</p></div>` : ""}
   ${wy.length ? `<div><h3>Why it can happen</h3>${wy.map((w) => `<details><summary>${esc(w[0])}</summary><p>${esc(w[1])}</p></details>`).join("")}</div>` : ""}${li ? `<div><h3>Inside your body</h3><div class="insr">${li.i.map((z) => `<p>${esc(z)}</p>`).join("")}</div></div>` : ""}
   <div><h3>What can you do?</h3><ul class="dl ok">${ac
@@ -257,8 +260,8 @@ export const start = (root, { api: API, assets }) => {
       x = info(id),
       f = story(id),
       t = f && T[f.id];
-    openOv(`<section class="dr" role="dialog" aria-modal="true" aria-label="${m.name}" tabindex="-1"><div class="dh dk"><button class="x" data-close aria-label="Close">×</button><h2 style="font-size:25px;padding-top:8px">${m.name}</h2>${m.q || m.st === "none" ? `<p style="font:650 44px/1.3 Sora">${esc(m.val)}</p><p class="soft">${m.unit ? m.unit + ". " : ""}${range(m)}</p>` : `<div style="max-width:330px;margin:14px auto 0">${arc(m, 1)}</div>`}<p style="text-align:center;margin-top:12px"><span class="chip ${cls(m)}">${mark(sk(m))}${stx(m)}</span></p></div>
-  <div class="db"><p style="font-size:18px">${meaning(m)}</p><div><h3>What it measures</h3><p style="margin-top:6px">${lib(m) ? esc(lib(m).w) : x[0] + " " + (m.st === "in" ? x[1] : "")}</p></div><div><h3>What can move it</h3><div class="chips" style="margin-top:8px">${x[2].map((w) => `<span class="chip">${w}</span>`).join("")}</div></div>
+    openOv(`<section class="dr" role="dialog" aria-modal="true" aria-label="${m.name}" tabindex="-1"><div class="dh dk"><button class="x" data-close aria-label="Close">×</button><h2 style="font-size:24px;padding-top:8px">${m.name}</h2>${m.q || m.st === "none" ? `<p style="font:650 40px/1.3 Sora">${esc(m.val)}</p><p class="soft">${m.unit ? m.unit + ". " : ""}${range(m)}</p>` : `<div style="max-width:330px;margin:14px auto 0">${arc(m, 1)}</div>`}<p style="text-align:center;margin-top:12px"><span class="chip ${cls(m)}">${mark(sk(m))}${stx(m)}</span></p></div>
+  <div class="db"><p style="font-size:17px">${meaning(m)}</p><div><h3>What it measures</h3><p style="margin-top:6px">${lib(m) ? esc(lib(m).w) : x[0] + " " + (m.st === "in" ? x[1] : "")}</p></div><div><h3>What can move it</h3><div class="chips" style="margin-top:8px">${x[2].map((w) => `<span class="chip">${w}</span>`).join("")}</div></div>
   ${m.cens ? `<p class="soft sm">The lab printed "${esc(m.val)}". The exact number was beyond what its machine measures.</p>` : ""}${t ? `<button class="btn" data-topic="${f.id}">See the ${t.name.toLowerCase().replace("vitamin b12", "vitamin B12").replace("vitamin d", "vitamin D")} story</button>` : ""}<button class="btn alt" data-askm="${id}">Ask CURA about this</button><p class="soft sm">Read from page ${m.page} of your report.</p></div></section>`);
   };
 
@@ -356,7 +359,7 @@ export const start = (root, { api: API, assets }) => {
           c = Math.cos(a),
           s = Math.sin(a),
           o = m.st === "in" ? 0 : 12;
-        return `<line class="tk" style="stroke-width:${wd}px" data-m="${m.id}" x1="${(500 + Q * c).toFixed(1)}" y1="${(cy + Q * s).toFixed(1)}" x2="${(500 + (Q - 20 - o) * c).toFixed(1)}" y2="${(cy + (Q - 20 - o) * s).toFixed(1)}" stroke="${m.near ? "#ffb84d" : m.st === "in" ? "#8fd3cd" : m.st === "none" || m.st === "check" ? "#6d8f8b" : "#ff6b81"}"><title>${m.name}: ${esc(m.val)} ${m.unit}</title></line>`;
+        return `<line class="tk k-${m.near ? "near" : off.includes(m) ? "off" : m.st}" style="stroke-width:${wd}px;--i:${i}" data-m="${m.id}" x1="${(500 + Q * c).toFixed(1)}" y1="${(cy + Q * s).toFixed(1)}" x2="${(500 + (Q - 20 - o) * c).toFixed(1)}" y2="${(cy + (Q - 20 - o) * s).toFixed(1)}" stroke="${m.near ? "#ffb84d" : m.st === "in" ? "#8fd3cd" : m.st === "none" || m.st === "check" ? "#6d8f8b" : "#ff6b81"}"></line>`;
       })
       .join("");
     const NM = {
@@ -370,7 +373,7 @@ export const start = (root, { api: API, assets }) => {
       thyroid: "Thyroid",
     };
     const spots = SPOTS.filter((s) => sysM(s[0]).length)
-      .map(([id, x, y, side, ly]) => {
+      .map(([id, x, y, side, ly], i) => {
         const px = fx + x * S,
           py = fy + y * S,
           o = outs(id),
@@ -379,7 +382,7 @@ export const start = (root, { api: API, assets }) => {
           L = side === "l",
           bx = L ? 0 : 812,
           ex = L ? 188 : 812;
-        return `<g class="spot" data-sys="${id}" tabindex="0" role="button" aria-label="${NM[id]}: ${o ? o + " outside range" : nb ? nb + " borderline" : "all in range"}">${small ? "" : `<path d="M${px} ${py}L${ex + (L ? 34 : -34)} ${ly + 30}H${ex}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="2"/><rect class="pill" x="${bx}" y="${ly}" width="188" height="60" rx="30" fill="#0f4743"/><circle cx="${bx + 27}" cy="${ly + 30}" r="9" fill="${c}"/><text x="${bx + 47}" y="${ly + 27}" font-size="18" font-weight="650">${NM[id]}</text><text x="${bx + 47}" y="${ly + 47}" font-size="15" style="fill:${o ? "#ffb3bf" : nb ? "#ffc56e" : "#a9c6c2"}">${o ? o + " outside range" : nb ? nb + " borderline" : "All in range"}</text>`}<circle class="${o ? "h" : ""}" cx="${px}" cy="${py}" r="${o ? 27 : 15}" fill="${c}" opacity=".25"/><circle cx="${px}" cy="${py}" r="${o ? 10 : 7}" fill="${c}" stroke="#fff" stroke-width="2.5"/>${small ? `<circle cx="${px}" cy="${py}" r="34" fill="transparent"/>` : ""}</g>`;
+        return `<g class="spot" style="--i:${i}" data-sys="${id}" tabindex="0" role="button" aria-label="${NM[id]}: ${o ? o + " outside range" : nb ? nb + " borderline" : "all in range"}">${small ? "" : `<path d="M${px} ${py}L${ex + (L ? 34 : -34)} ${ly + 30}H${ex}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="2"/>${o ? `<path class="bm1" pathLength="100" d="M${px} ${py}L${ex + (L ? 34 : -34)} ${ly + 30}H${ex}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>` : ""}<rect class="pill" x="${bx}" y="${ly}" width="188" height="60" rx="30" fill="#0f4743"/><circle cx="${bx + 27}" cy="${ly + 30}" r="9" fill="${c}"/><text x="${bx + 47}" y="${ly + 27}" font-size="18" font-weight="650">${NM[id]}</text><text x="${bx + 47}" y="${ly + 47}" font-size="15" style="fill:${o ? "#ffb3bf" : nb ? "#ffc56e" : "#a9c6c2"}">${o ? o + " outside range" : nb ? nb + " borderline" : "All in range"}</text>`}<circle class="${o ? "h" : ""}" cx="${px}" cy="${py}" r="${o ? 27 : 15}" fill="${c}" opacity=".25"/><circle cx="${px}" cy="${py}" r="${o ? 10 : 7}" fill="${c}" stroke="#fff" stroke-width="2.5"/>${small ? `<circle cx="${px}" cy="${py}" r="34" fill="transparent"/>` : ""}</g>`;
       })
       .join("");
     $("#stage").innerHTML =
@@ -623,13 +626,15 @@ export const start = (root, { api: API, assets }) => {
     }
     return A1;
   };
-  const card = ([f, ids]) => {
+  // On a phone the first card is open and the others are one line each, until tapped
+  const card = ([f, ids], n) => {
+    const x = n > 0;
     const m = by[ids[0]],
       k = CARD[f.id],
       own = f.id !== "other" && homeOf(f) === m.sys && k && (!k.dir || k.dir === m.st);
     const w = own ? k.w : firstS(what(m)),
       y = own ? k.y : firstS(dirT(m) || deepOf(m)?.n || UNK);
-    return `<article class="cd"><div class="hd">${mkOrgan(m)}<div><h3>${own ? title(f) : m.name}</h3><p><span class="vl">${ids.length > 1 ? m.short + " " : ""}${esc(m.val)} ${m.unit}</span><span class="chip ${cls(m)}">${mark(sk(m))}${stx(m)}</span></p></div></div><div>${gauge(m, 1)}${labRange(m, 1)}</div><dl><div><dt>What it does</dt><dd>${esc(w)}</dd></div><div><dt>Yours</dt><dd>${esc(y)}</dd></div></dl><div class="btns"><button class="btn alt" data-m="${m.id}">Know more</button>${ids.length > 1 ? `<span class="inn">${ids.length - 1} more result${ids.length > 2 ? "s" : ""} inside</span>` : ""}</div></article>`;
+    return `<article class="cd${x ? " shut" : ""}"><div class="hd">${mkOrgan(m)}<div><h3>${own ? title(f) : m.name}</h3><p><span class="vl">${ids.length > 1 ? m.short + " " : ""}${esc(m.val)} ${m.unit}</span><span class="chip ${cls(m)}">${mark(sk(m))}${stx(m)}</span></p></div><button class="fd" data-fold aria-expanded="${!x}" aria-label="${x ? "Show" : "Hide"} ${own ? title(f) : m.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div>${gauge(m, 1)}${labRange(m, 1)}</div><dl><div><dt>What it does</dt><dd>${esc(w)}</dd></div><div><dt>Yours</dt><dd>${esc(y)}</dd></div></dl><div class="btns"><button class="btn alt" data-m="${m.id}">Know more</button>${ids.length > 1 ? `<span class="inn">${ids.length - 1} more result${ids.length > 2 ? "s" : ""} inside</span>` : ""}</div></article>`;
   };
   const parts = () => {
     const bad = badSys(),
@@ -652,6 +657,8 @@ export const start = (root, { api: API, assets }) => {
     $("#cards").innerHTML = part
       ? `${outs(part) ? `<div class="cds">${cardsOf(part).map(card).join("")}</div>` : ""}${nb.length ? `<div class="nr"><h3>Borderline, keep an eye on ${nb.length > 1 ? "these" : "this"}</h3><p class="soft">Still in range, but within ${ADV().borderline_percent}% of the lab's limit. No need to worry.</p><div class="rts">${nb.map(tile).join("")}</div></div>` : ""}`
       : "";
+    slide("#tabs");
+    travel();
     $$("#dn [data-gp]").forEach((e) => (e.innerHTML = goalPic(e.dataset.gp)));
     $("#okp").innerHTML = ok.length
       ? `<p class="soft" style="font-weight:600">${all.length ? "Nothing to worry about here" : "All in range"}</p><div class="chips">${ok.map((z) => `<button class="chip in" data-sys="${z.id}">${mark("in")}${PART[z.id]}</button>`).join("")}</div>`
@@ -776,7 +783,7 @@ export const start = (root, { api: API, assets }) => {
     $("#pbody").hidden = !!t.stop;
     if (t.stop) {
       $("#plock").innerHTML =
-        `<h2>Ask your doctor before changing food</h2><p class="soft" style="margin-top:12px;font-size:19px;max-width:50ch">Some healthy foods may not suit these results. A doctor or dietitian can tell you what is right for you.</p><div class="chips" style="margin-top:16px">${t.stop.map((i) => chip(i, 1)).join("")}</div>`;
+        `<h2>Ask your doctor before changing food</h2><p class="soft" style="margin-top:12px;font-size:20px;max-width:50ch">Some healthy foods may not suit these results. A doctor or dietitian can tell you what is right for you.</p><div class="chips" style="margin-top:16px">${t.stop.map((i) => chip(i, 1)).join("")}</div>`;
       return;
     }
     const top = [...t.bowls].sort((a, b) => b.score - a.score),
@@ -794,11 +801,13 @@ export const start = (root, { api: API, assets }) => {
     ]
       .map((d) => `<button data-diet="${d[0]}" aria-pressed="${dietF === d[0]}">${d[1]}</button>`)
       .join("");
+    const t0 = turn(t.bowls.indexOf(g), t.bowls.length);
+    slide("#diet");
     $("#thali").innerHTML =
       `<div class="cen"><b>Your daily plate</b></div>` +
       t.bowls
         .map((b, i) => {
-          const a = (((i / t.bowls.length) * 360 - 90) * Math.PI) / 180;
+          const a = (((i / t.bowls.length) * 360 + t0) * Math.PI) / 180;
           return `<button data-pg="${b.id}" class="${best.includes(b) ? "gold" : ""}" aria-pressed="${b === g}" aria-label="${b.n}: ${b.pick.name}" style="left:${(50 + 36 * Math.cos(a)).toFixed(2)}%;top:${(50 + 36 * Math.sin(a)).toFixed(2)}%">${pic(foodPic(b))}<span>${SHORT[b.pick.name] || b.pick.name.split(",")[0]}</span></button>`;
         })
         .join("");
@@ -816,6 +825,7 @@ export const start = (root, { api: API, assets }) => {
     $("#gring").hidden = !best.length;
     $("#food").innerHTML =
       `<p class="by">${g.name}</p><h3>${g.pick.name}</h3><p class="wy1">${g.pick.why}</p>${from.length ? `<div class="chips">${from.map(res).join("")}</div>` : ""}${also ? `<p class="al"><b>Also good for you:</b> ${also}</p>` : ""}`;
+    spin(t0, t.bowls.map((b) => b.id).join());
     $("#les").innerHTML =
       `<h3>Cut down on these</h3><div>${t.go_easy.map((l) => `<p>${l.name}<small>${l.said ? "You said you have this often" : l.helps.length ? "For your " + l.helps.map((k) => low1(NEEDN()[k]).replace(/^(low|high) ldl/i, "$1 LDL")).join(" and ") : "Good for everyone"}</small></p>`).join("")}</div>`;
   };
@@ -853,10 +863,11 @@ export const start = (root, { api: API, assets }) => {
     // A small desk calendar for the next test. It shows the month to test again, or plain days when there is no date.
     const calPic = (w) =>
       `<svg class="ic rl" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="calr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0506a"/><stop offset="1" stop-color="#b3152f"/></linearGradient><linearGradient id="calp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dce6e4"/></linearGradient><linearGradient id="calm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f8f7"/><stop offset="1" stop-color="#7d9a96"/></linearGradient></defs><g stroke="none"><ellipse cx="24" cy="44.5" rx="19" ry="2.5" fill="#063533" opacity=".18"/><rect x="4" y="9" width="40" height="35" rx="6" fill="#a9bdba"/><rect x="4" y="7" width="40" height="35" rx="6" fill="url(#calp)"/><path d="M4 18v-5a6 6 0 0 1 6-6h28a6 6 0 0 1 6 6v5z" fill="url(#calr)"/><rect x="4" y="18" width="40" height="1.5" fill="#063533" opacity=".14"/><rect x="13" y="3" width="4" height="10" rx="2" fill="url(#calm)"/><rect x="31" y="3" width="4" height="10" rx="2" fill="url(#calm)"/>${w ? `<text x="24" y="36" text-anchor="middle" textLength="31" lengthAdjust="spacingAndGlyphs" style="font:700 15px Sora,sans-serif;fill:#063533">${by3(w).slice(0, 3).toUpperCase()}</text>` : [24, 32].flatMap((y) => [10, 18, 26, 34].map((x) => `<rect x="${x}" y="${y}" width="5" height="5" rx="1.2" fill="${x === 26 && y === 32 ? "#cc203b" : "#8fb8b3"}"/>`)).join("")}</g></svg>`;
-    const gcard = (g) => {
+    const gcard = (g, n) => {
       const m = by[g.marker],
-        w = g.test_again_weeks;
-      return `<article class="gl"><div class="gh"><span class="gp" data-gp="${g.id}">${goalPic(g.id)}</span><h3>${g.title}</h3></div>${m && g.aim !== null ? `<div class="aim"><p><small>${m.short} now</small><b>${esc(m.val)}</b></p><i aria-hidden="true"></i><p class="to"><small>${w ? "Aim for" : "Lab range"}</small><b>${nice(g.aim)}</b><span>${g.aim_side}</span></p></div>` : ""}<div class="sts">${g.steps.map((z) => `<div class="tk1"><i aria-hidden="true">→</i><span>${z.do}<small>${z.why}</small></span></div>`).join("")}</div><p class="ck1">${calPic(w)}<span>${w ? `Test again in <b>${by3(w)}</b>` : g.id === "keep" ? "Test again at your <b>yearly check</b>" : "Test again <b>when your doctor says</b>"}</span></p></article>`;
+        w = g.test_again_weeks,
+        x = n > 0;
+      return `<article class="gl${x ? " shut" : ""}"><div class="gh"><span class="gp" data-gp="${g.id}">${goalPic(g.id)}</span><h3>${g.title}${m && g.aim !== null ? `<small class="mini">${m.short} ${esc(m.val)} now, ${w ? "aim for" : "lab range"} ${nice(g.aim)}</small>` : ""}</h3><button class="fd" data-fold aria-expanded="${!x}" aria-label="${x ? "Show" : "Hide"} ${g.title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>${m && g.aim !== null ? `<div class="aim"><p><small>${m.short} now</small><b>${esc(m.val)}</b></p><i aria-hidden="true"></i><p class="to"><small>${w ? "Aim for" : "Lab range"}</small><b>${nice(g.aim)}</b><span>${g.aim_side}</span></p></div>` : ""}<div class="sts">${g.steps.map((z) => `<div class="tk1"><i aria-hidden="true">→</i><span>${z.do}<small>${z.why}</small></span></div>`).join("")}</div><p class="ck1">${calPic(w)}<span>${w ? `Test again in <b>${by3(w)}</b>` : g.id === "keep" ? "Test again at your <b>yearly check</b>" : "Test again <b>when your doctor says</b>"}</span></p></article>`;
     };
     const G = goals.map(gcard),
       box = (ic, h, body, c = "") => `<div class="${c}"><div class="h">${pic(ic)}<h3>${h}</h3></div>${body}</div>`;
@@ -919,6 +930,7 @@ export const start = (root, { api: API, assets }) => {
     plate();
     nextS();
     half();
+    dock();
   };
   const eq = () => {};
   const orbit = (el, k, dark) => {
@@ -1158,7 +1170,7 @@ export const start = (root, { api: API, assets }) => {
       n = all.filter(told).length;
     $("#prog").innerHTML = S.map((_, i) => `<i class="${i <= qi ? "on" : ""}"></i>`).join("");
     $("#qq").textContent = s.t;
-    $("#qo").innerHTML = (s.s ? `<p class="soft" style="margin-top:10px;font-size:18px">${s.s}</p>` : "") + vis(s).map(ask1).join("");
+    $("#qo").innerHTML = (s.s ? `<p class="soft" style="margin-top:10px;font-size:17px">${s.s}</p>` : "") + vis(s).map(ask1).join("");
     quizNav();
     $("#qpc").textContent = Math.round(50 + (n / all.length) * 50) + "%";
     $("#qs").textContent = n ? "of your picture" : "of your picture so far";
@@ -1292,7 +1304,7 @@ export const start = (root, { api: API, assets }) => {
       ["obj-brain", "Stress", 562, 300, "heart"],
     ];
     return `<svg class="bp" viewBox="0 0 640 470" role="img" aria-label="A body with your blood results glowing on it, joined to food, movement, sleep and stress"><defs><radialGradient id="bpg" cy=".42"><stop offset="0" stop-color="#17736b"/><stop offset=".55" stop-color="#0a4541"/><stop offset="1" stop-color="#021a18"/></radialGradient><linearGradient id="bpf" x1="0" y1="0" x2="0" y2="1"><stop offset=".74" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="bpm" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="470"><rect width="640" height="470" fill="url(#bpf)"/></mask></defs><rect width="640" height="470" fill="url(#bpg)"/>
-  ${hab.map((h, i) => `<path class="ln2" d="${curve([h[2] + (h[2] < 320 ? 30 : -30), h[3]], at[h[4]], h[2] < 320 ? -10 : 10)}" stroke="#ffcf87" stroke-opacity=".75"/>`).join("")}
+  ${hab.map((h, i) => `<path class="ln2" d="${curve([h[2] + (h[2] < 320 ? 30 : -30), h[3]], at[h[4]], h[2] < 320 ? -10 : 10)}" stroke="#ffcf87" stroke-opacity=".75"/><path class="bm" style="animation-delay:${i * 0.8}s" pathLength="100" d="${curve([h[2] + (h[2] < 320 ? 30 : -30), h[3]], at[h[4]], h[2] < 320 ? -10 : 10)}" stroke="#fff3d6"/>`).join("")}
   <image href="${assets}/img/${figPic()}.webp" x="${X}" y="${Y0}" width="${832 * S}" height="${1300 * S}" mask="url(#bpm)"/>
   ${join.map((p) => `<path class="ln2" d="${curve(at[p[0]], at[p[1]])}" stroke="#a9f0e8"/>`).join("")}
   ${SPOTS.filter((s) => has(s[0]))
@@ -1311,14 +1323,14 @@ export const start = (root, { api: API, assets }) => {
       return;
     }
     const risks = NINE.filter((n) => !n[3] || (sexOf(R) || B.sex) === n[3]);
-    const areas = `<section class="lid"><div class="wrap band"><h2>Health risks worth knowing early</h2><p class="soft" style="margin-top:8px;font-size:18px;max-width:60ch">Bio-AI gives each one a score from 0 to 100, in one of four bands</p><div class="nine${risks.length === 10 ? " ten" : ""}">${risks.map((n) => `<div><img src="${assets}/img/${n[0]}.webp" alt="" width="256" height="256"><span>${n[1]}<small>${n[2]}</small></span></div>`).join("")}</div><div class="bands"><span style="border-color:#58b39c">Healthy</span><span style="border-color:#ffc56e">Increased risk</span><span style="border-color:#ff8b6b">High risk</span><span style="border-color:#cc203b">Very high risk</span></div><p class="soft" style="margin-top:22px">The score shows where to look first. It is not a diagnosis, and 75 does not mean a 75% chance of disease.</p></div></section>`;
+    const areas = `<section class="lid"><div class="wrap band"><h2>Health risks worth knowing early</h2><p class="soft" style="margin-top:8px;font-size:17px;max-width:60ch">Bio-AI gives each one a score from 0 to 100, in one of four bands</p><div class="nine${risks.length === 10 ? " ten" : ""}">${risks.map((n) => `<div><img src="${assets}/img/${n[0]}.webp" alt="" width="256" height="256"><span>${n[1]}<small>${n[2]}</small></span></div>`).join("")}</div><div class="bands"><span style="border-color:#58b39c">Healthy</span><span style="border-color:#ffc56e">Increased risk</span><span style="border-color:#ff8b6b">High risk</span><span style="border-color:#cc203b">Very high risk</span></div><p class="soft" style="margin-top:22px">The score shows where to look first. It is not a diagnosis, and 75 does not mean a 75% chance of disease.</p></div></section>`;
     const top = (low) =>
       `<section class="dk bh"><div class="wrap"><div class="bt"><div><h1 style="color:#ffe2b5">Let's connect the dots in your health.</h1><p class="b1">Your blood results tell one part of the story. Your everyday habits reveal more.</p><p class="b2">Bring your blood markers and lifestyle together to explore your health patterns, potential risks and what deserves attention.</p></div>${bodyPic()}</div><hr><h2 class="b3h">Here's what you'll discover</h2><div class="dis">${[
-        ["🧬", "Health patterns", "How your health markers connect."],
-        ["⏳", "Your Bio-Age", "Explore your biological age estimate."],
-        ["🎯", "Next steps", "Know where to focus first."],
+        ["obj-dna", "Health patterns", "How your health markers connect."],
+        ["obj-hourglass", "Your Bio-Age", "Explore your biological age estimate."],
+        ["obj-target", "Next steps", "Know where to focus first."],
       ]
-        .map((z) => `<div><i aria-hidden="true">${z[0]}</i><b>${z[1]}</b><span>${z[2]}</span></div>`)
+        .map((z) => `<div>${pic(z[0])}<b>${z[1]}</b><span>${z[2]}</span></div>`)
         .join("")}</div>${low}</div></section>`;
     if (!done()) {
       $("#bio").innerHTML = top(ways()) + areas;
@@ -1326,7 +1338,7 @@ export const start = (root, { api: API, assets }) => {
     }
     $("#bio").innerHTML =
       top(
-        `<p style="margin-top:26px;font-size:19px">Your answers are ready. Let's bring everything together.</p><div class="acts" style="margin-top:14px"><a class="btn" href="https://app.supershyft.com" target="_blank" rel="noopener"><span style="white-space:nowrap">Explore my health profile&nbsp; <span aria-hidden="true">→</span></span></a><button class="btn alt" data-go="lifestyle" data-redo>Change my answers</button></div><p class="soft sm" style="margin-top:14px;max-width:70ch">Opens the SuperShyft app. This prototype is not connected to it yet, so your report and answers are not sent.</p>`,
+        `<p style="margin-top:26px;font-size:20px">Your answers are ready. Let's bring everything together.</p><div class="acts" style="margin-top:14px"><a class="btn" href="https://app.supershyft.com" target="_blank" rel="noopener"><span style="white-space:nowrap">Explore my health profile&nbsp; <span aria-hidden="true">→</span></span></a><button class="btn alt" data-go="lifestyle" data-redo>Change my answers</button></div><p class="soft sm" style="margin-top:14px;max-width:70ch">Opens the SuperShyft app. This prototype is not connected to it yet, so your report and answers are not sent.</p>`,
       ) + `${areas}`;
   };
 
@@ -2037,7 +2049,7 @@ export const start = (root, { api: API, assets }) => {
     const c = $("#confirm");
     c.hidden = false;
     doors(9, 1);
-    c.innerHTML = `${R.first.length ? `<div class="rd1"><b>${M.length}</b><h3>results, ready to explore</h3></div>` : wreath()}${t ? `<p style="margin-top:12px">${t}</p>` : ""}${R.first.length ? `<div class="rdu"><b>Please show this report to a doctor first</b>${R.first.map((m) => m.name).join(", ")}</div>` : ""}<p style="margin-top:18px;font-size:19px">See what they mean for your body, your food and your next steps</p><div class="acts"><button class="btn" data-go="overview">Check your BloodBoard</button></div>`;
+    c.innerHTML = `${R.first.length ? `<div class="rd1"><b>${M.length}</b><h3>results, ready to explore</h3></div>` : wreath()}${t ? `<p style="margin-top:12px">${t}</p>` : ""}${R.first.length ? `<div class="rdu"><b>Please show this report to a doctor first</b>${R.first.map((m) => m.name).join(", ")}</div>` : ""}<p style="margin-top:18px;font-size:20px">See what they mean for your body, your food and your next steps</p><div class="acts"><button class="btn" data-go="overview">Check your BloodBoard</button></div>`;
   };
 
   // Your own file goes to our reader, which forgets it once it has been read
@@ -2104,6 +2116,385 @@ export const start = (root, { api: API, assets }) => {
     },
     { signal: life.signal },
   );
+  // ---------- motion ----------
+  // Everything here is extra: with "reduce motion" on, the page shows the same things without moving them.
+  const EO = "cubic-bezier(.23,1,.32,1)",
+    EIO = "cubic-bezier(.77,0,.175,1)",
+    EDR = "cubic-bezier(.32,.72,0,1)",
+    mouse = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  // The pill behind the chosen tab slides over from the one before it
+  const pillAt = {};
+  const slide = (sel, on = $(`${sel} [aria-pressed=true],${sel} [aria-current]`)) => {
+    const box = $(sel);
+    if (!on) return delete pillAt[sel];
+    $(".pl", box)?.remove();
+    on.insertAdjacentHTML("afterbegin", `<i class="pl" aria-hidden="true"></i>`);
+    const to = [on.offsetLeft, on.offsetTop, on.offsetWidth, on.offsetHeight],
+      was = pillAt[sel];
+    if (!to[2]) return;
+    pillAt[sel] = to;
+    if (box.scrollWidth > box.clientWidth + 4)
+      box.scrollTo({ left: to[0] - (box.clientWidth - to[2]) / 2, behavior: calm ? "auto" : "smooth" });
+    if (was && !calm && was + "" !== to + "")
+      $(".pl", on).animate(
+        [
+          { transform: `translate(${was[0] - to[0]}px,${was[1] - to[1]}px) scale(${was[2] / to[2]},${was[3] / to[3]})` },
+          { transform: "none" },
+        ],
+        { duration: 280, easing: EO },
+      );
+  };
+  // Runs once, when a person first scrolls to something
+  const waitFor = new WeakMap(),
+    eyes = keep(
+      new IntersectionObserver(
+        (a) =>
+          a.forEach((e) => {
+            if (e.isIntersecting) {
+              eyes.unobserve(e.target);
+              waitFor.get(e.target)?.();
+            }
+          }),
+        { threshold: 0.35, rootMargin: "0px 0px -8% 0px" },
+      ),
+    );
+  const seen = (el, f) => {
+    waitFor.set(el, f);
+    eyes.observe(el);
+  };
+  // Your mark starts at the edge of the lab range and travels to your number, so the distance is what you see
+  const partSeen = new Set();
+  const travel = () => {
+    const k = R.key + part;
+    if (calm || partSeen.has(k)) return;
+    partSeen.add(k);
+    $$("#cards .gz.big").forEach((g) => {
+      const ok = $(".ok", g),
+        em = $("em", g),
+        b = $("b", g),
+        hi = (m) => (m > ok.offsetLeft + ok.offsetWidth ? ok.offsetLeft + ok.offsetWidth : m < ok.offsetLeft ? ok.offsetLeft : m);
+      if (!ok) return;
+      seen(g, () => {
+        const at = em.offsetLeft + em.offsetWidth / 2,
+          d = hi(at) - at;
+        if (Math.abs(d) > 3)
+          [em, b].forEach((x) =>
+            x.animate([{ translate: `${d}px 0` }, { translate: "0 0" }], { duration: 950, delay: 120, easing: EIO, fill: "backwards" }),
+          );
+      });
+    });
+  };
+  const aimAt = () => {
+    if (!calm)
+      $$("#dn .aim").forEach((a) => {
+        const i = $("i", a),
+          to = $(".to", a);
+        if (i && to)
+          seen(a, () => {
+            i.animate([{ clipPath: "inset(-8px 100% -8px 0)" }, { clipPath: "inset(-8px -4px -8px 0)" }], {
+              duration: 700,
+              easing: EIO,
+              fill: "backwards",
+            });
+            to.animate(
+              [
+                { opacity: 0, transform: "translateX(-8px)" },
+                { opacity: 1, transform: "none" },
+              ],
+              { duration: 300, delay: 480, easing: EO, fill: "backwards" },
+            );
+          });
+      });
+  };
+  // The ring fills in one result at a time, then the body parts light up
+  let wakeT = 0;
+  const wake = () => {
+    if (calm) return;
+    const s = $("#stage");
+    clearTimeout(wakeT);
+    s.classList.remove("wake");
+    s.getBoundingClientRect();
+    s.classList.add("wake");
+    wakeT = later(() => s.classList.remove("wake"), 3000);
+  };
+  // Move near the ring and the marks lean out. The nearest one says which result it is. A click anywhere on the ring opens it
+  const ringAt = (e) => {
+    const s = $("#stage"),
+      c = s.getScreenCTM();
+    if (!c) return;
+    const x = (e.clientX - c.e) / c.a - 500,
+      y = (e.clientY - c.f) / c.d - 360,
+      r = Math.hypot(x, y);
+    if (r < 272 || r > 345) return;
+    const t = $$(".tk", s),
+      n = t.length,
+      k = ((Math.atan2(y, x) / (2 * Math.PI) + 0.25 + 1) % 1) * n - 0.5;
+    return { t, n, k, near: t[(Math.round(k) + n) % n] };
+  };
+  const lean = (p) => {
+    const t = $$("#stage .tk");
+    t.forEach((l, i) => {
+      const d = p ? Math.abs(((i - p.k + p.n * 1.5) % p.n) - p.n / 2) : 9;
+      l.style.transform = d < 4 ? `scale(${(1 + 0.052 * (1 - d / 4) ** 1.4).toFixed(4)})` : "";
+    });
+  };
+  const tipOff = () => {
+    $("#tip").classList.remove("on");
+    lean();
+  };
+  $("#stage").addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType !== "mouse") return;
+      const p = e.target.closest(".spot") ? null : ringAt(e),
+        t = $("#tip");
+      if (!p) return tipOff();
+      if (!calm) lean(p);
+      const m = by[p.near.dataset.m];
+      $("#stage").style.cursor = "pointer";
+      t.innerHTML = `<b>${esc(m.name)}</b>${esc(m.val)} ${m.unit} <em class="${off.includes(m) ? "off" : m.near ? "near" : m.st === "in" ? "" : "none"}">${stx(m)}</em>`;
+      const w = t.offsetWidth,
+        h = t.offsetHeight;
+      t.style.transform = `translate(${Math.min(innerWidth - w - 8, Math.max(8, e.clientX - w / 2))}px,${e.clientY - h - 18 < 74 ? e.clientY + 22 : e.clientY - h - 18}px)`;
+      t.classList.add("on");
+    },
+    { signal: life.signal },
+  );
+  $("#stage").addEventListener("pointerleave", tipOff, { signal: life.signal });
+  $("#stage").addEventListener(
+    "click",
+    (e) => {
+      if (e.target.closest("[data-m],.spot")) return tipOff();
+      const p = ringAt(e);
+      if (p) {
+        e.stopPropagation();
+        tipOff();
+        drawer(p.near.dataset.m);
+      }
+    },
+    { signal: life.signal },
+  );
+  // Point at a count and only those marks stay lit
+  ["pointerover", "focusin"].forEach((t) =>
+    $("#counts").addEventListener(
+      t,
+      (e) => {
+        const b = e.target.closest("[data-f]");
+        if (b) $("#stage").dataset.only = b.dataset.f;
+      },
+      { signal: life.signal },
+    ),
+  );
+  ["pointerleave", "focusout"].forEach((t) =>
+    $("#counts").addEventListener(
+      t,
+      () => {
+        delete $("#stage").dataset.only;
+      },
+      { signal: life.signal },
+    ),
+  );
+  if (mouse)
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        const c = e.target.closest?.(".dis div,.big3 button");
+        if (c) {
+          const r = c.getBoundingClientRect();
+          c.style.setProperty("--px", e.clientX - r.left + "px");
+          c.style.setProperty("--py", e.clientY - r.top + "px");
+        }
+      },
+      { signal: life.signal },
+    );
+  // The plate turns, so the bowl you tapped comes to rest beside its words
+  let bowlAt = null;
+  const turn = (gi, n) => (gi < 0 ? 0 : (-gi / n) * 360) + (innerWidth <= 860 ? 90 : 0);
+  const spin = (t0, ids) => {
+    const p = $("#thali"),
+      was = bowlAt;
+    bowlAt = { t: t0, ids };
+    const w = p.offsetWidth;
+    if (!was || calm || !w || was.ids !== ids || was.t === t0) return;
+    const d = ((((was.t - t0) % 360) + 540) % 360) - 180;
+    $$("button", p).forEach((b, i, a) => {
+      const g = (((i / a.length) * 360 + t0) * Math.PI) / 180,
+        F = Array.from({ length: 13 }, (_, k) => {
+          const x = g + (d * (1 - k / 12) * Math.PI) / 180;
+          return {
+            translate: `${(0.36 * w * (Math.cos(x) - Math.cos(g))).toFixed(1)}px ${(0.36 * w * (Math.sin(x) - Math.sin(g))).toFixed(1)}px`,
+          };
+        });
+      b.animate(F, { duration: 560, easing: EIO });
+    });
+    $("#food").animate(
+      [
+        { opacity: 0, transform: "translateX(14px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 320, delay: 160, easing: EO, fill: "backwards" },
+    );
+  };
+  // The page is long, so a small bar says where you are and takes you to the next part
+  const DOCK = [
+    ["parts", "Results"],
+    ["plate", "Plate"],
+    ["next", "Plan"],
+    ["half", "Bio-AI"],
+  ];
+  let dockOn = "";
+  const dock = () => {
+    dockOn = "";
+    delete pillAt["#dock"];
+    $("#dock").innerHTML = DOCK.filter((d) => !$("#s-" + d[0]).hidden)
+      .map((d) => `<button data-jump="${d[0]}">${d[1]}</button>`)
+      .join("");
+    where();
+  };
+  const where = () => {
+    const k = $("#dock");
+    if (cur !== "overview") return;
+    const top = (i) => $("#s-" + i).getBoundingClientRect(),
+      a = [...$$("button", k)],
+      on = top("parts").top < innerHeight * 0.6;
+    k.classList.toggle("on", on && a.length > 1 && (innerWidth <= 860 || $("footer").getBoundingClientRect().top > innerHeight - 12));
+    if (!on) return;
+    const n = a.filter((b) => top(b.dataset.jump).top < innerHeight * 0.45).at(-1) || a[0];
+    if (n.dataset.jump === dockOn) return;
+    dockOn = n.dataset.jump;
+    a.forEach((b) => (b === n ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    slide("#dock", n);
+  };
+  let tickW = 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (tickW) return;
+      tickW = 1;
+      frame(() => {
+        tickW = 0;
+        where();
+      });
+    },
+    { signal: life.signal, passive: true },
+  );
+  // Sheets leave the way they came. On a phone, pull the handle down to close
+  const leave = (from = "") => {
+    if (calm || !ov.childNodes.length) return;
+    const g = document.createElement("div"),
+      low = innerWidth <= 860;
+    g.inert = true;
+    g.append(...ov.childNodes);
+    root.append(g);
+    const d = $(".dr", g),
+      s = $(".scrim", g),
+      o = { duration: 240, easing: EDR, fill: "forwards" };
+    s?.animate([{ opacity: 1 }, { opacity: 0 }], o);
+    d
+      ? d.animate([{ transform: from || "none" }, { transform: low ? "translateY(100%)" : "translateX(100%)" }], o)
+      : $(".dlg", g)?.animate([{ opacity: 1 }, { opacity: 0 }], o);
+    later(() => g.remove(), 260);
+  };
+  let pull = null;
+  ov.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!e.target.closest(".grab")) return;
+      const d = $(".dr", ov);
+      e.target.setPointerCapture(e.pointerId);
+      pull = { d, y: e.clientY, t: performance.now(), v: 0, l: e.clientY };
+      d.style.animation = "none";
+    },
+    { signal: life.signal },
+  );
+  ov.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!pull) return;
+      const n = performance.now();
+      pull.v = (e.clientY - pull.l) / Math.max(1, n - pull.t);
+      pull.l = e.clientY;
+      pull.t = n;
+      const y = e.clientY - pull.y;
+      pull.d.style.transform = `translateY(${y > 0 ? y : y * 0.15}px)`;
+    },
+    { signal: life.signal },
+  );
+  ["pointerup", "pointercancel"].forEach((t) =>
+    ov.addEventListener(
+      t,
+      (e) => {
+        if (!pull) return;
+        const { d, y, v } = pull,
+          dy = e.clientY - y;
+        pull = null;
+        if (t === "pointerup" && (dy > 140 || v > 0.5)) {
+          const at = d.style.transform;
+          d.style.transform = "";
+          return closeOv(at);
+        }
+        const at = d.style.transform;
+        d.style.transform = "";
+        if (!calm) d.animate([{ transform: at }, { transform: "none" }], { duration: 320, easing: EDR });
+      },
+      { signal: life.signal },
+    ),
+  );
+  // First page: the body is read from top to bottom, the steps join up as you scroll, and the cards drift a little with the pointer
+  $("#scan").innerHTML =
+    `<rect class="bar1" x="60" width="712" height="7" rx="4" fill="#8fd3cd"/>` +
+    [
+      ["thyroid", "Thyroid", 1],
+      ["heart", "Heart", 1],
+      ["liver", "Liver", 0],
+    ]
+      .map(([id, n, r]) => {
+        const s = SPOTS.find((z) => z[0] === id),
+          w = n.length * 17 + 44,
+          x = r ? s[1] + 34 : s[1] - 34 - w;
+        return `<g class="sp1" style="--y:${(s[2] / 940).toFixed(2)}"><circle cx="${s[1]}" cy="${s[2]}" r="28" fill="#8fd3cd" opacity=".3"/><circle cx="${s[1]}" cy="${s[2]}" r="12" fill="#8fd3cd" stroke="#fff" stroke-width="4"/><rect class="lb" x="${x}" y="${s[2] - 28}" width="${w}" height="56" rx="28"/><text x="${x + w / 2}" y="${s[2] + 11}" text-anchor="middle">${n}</text></g>`;
+      })
+      .join("");
+  seen($("#scan"), () => $("#scan").classList.add("go"));
+  $$("#what-you-get .path li").forEach((l, i) => seen(l, () => later(() => l.classList.add("on"), calm ? 0 : i * 160)));
+  if (mouse && !calm)
+    $(".fan").addEventListener(
+      "pointermove",
+      (e) => {
+        const x = e.clientX / innerWidth - 0.5,
+          y = e.clientY / innerHeight - 0.5;
+        $$(".pcs .pc").forEach((c, i) => {
+          const k = [30, 16, 16, 30][i] || 16;
+          c.style.translate = `${(-x * k).toFixed(1)}px ${(-y * k).toFixed(1)}px`;
+        });
+      },
+      { signal: life.signal },
+    );
+
+  // Open or close a folded card on a phone
+  document.addEventListener(
+    "click",
+    (e) => {
+      const b = e.target.closest("[data-fold]");
+      if (!b) return;
+      const c = b.closest(".cd,.gl"),
+        s = c.classList.toggle("shut");
+      b.setAttribute("aria-expanded", !s);
+      b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/^(Show|Hide)/, s ? "Show" : "Hide"));
+      if (!s && !calm)
+        [...c.children].slice(1).forEach((k) =>
+          k.animate(
+            [
+              { opacity: 0, transform: "translateY(-6px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 240, easing: EO },
+          ),
+        );
+    },
+    { signal: life.signal },
+  );
+
   // ---------- navigation ----------
   const NAV = [
       ["overview", "BloodBoard"],
@@ -2120,10 +2511,16 @@ export const start = (root, { api: API, assets }) => {
     $("#top").hidden = v !== "start";
     const tab = v === "lifestyle" ? "bioai" : v;
     $("#nav").innerHTML = NAV.map((z) => `<a href="#${z[0]}" ${z[0] === tab ? 'aria-current="page"' : ""}>${z[1]}</a>`).join("");
+    slide("#nav");
     if (v === "overview") {
       count();
       half();
-    }
+      slide("#sw");
+      slide("#tabs");
+      slide("#diet");
+      wake();
+      dock();
+    } else $("#dock").classList.remove("on");
     if (v === "lifestyle") quiz();
     if (v === "bioai") bio();
     window.scrollTo(0, 0);
@@ -2338,6 +2735,7 @@ export const start = (root, { api: API, assets }) => {
       if (w !== wide) {
         wide = w;
         stage();
+        plate();
       }
     },
     { signal: life.signal },
