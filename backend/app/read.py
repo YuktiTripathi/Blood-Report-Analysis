@@ -4,7 +4,8 @@ import io, re, subprocess, tempfile, os
 from concurrent.futures import ThreadPoolExecutor
 import pdfplumber, pypdfium2
 from PIL import Image, ImageOps
-from .rows import Word, lines_of, rows_of, infer_columns, free_rows, Row
+from .find import complete
+from .rows import HEAD, Word, header_of, lines_of, rows_of, infer_columns, free_rows, Row
 
 MAX_PAGES, DPI = 60, 300
 class NotReadable(Exception): ...
@@ -34,8 +35,8 @@ def ocr_words(img: Image.Image) -> list[Word]:
 def reread(img: Image.Image, r: Row) -> list[str]:
     """Look at the value again on its own, bigger, twice, reading digits only. Readings must agree before we trust a picture."""
     if (r.value and not re.search(r"\d", r.value)) or not r.value_box: return []
-    k = DPI / 72; x0, t, x1, b = r.value_box; out = []
-    c = img.crop((max(0, int((x0 - 4) * k)), max(0, int((t - 3) * k)), int((x1 + 5) * k), int((b + 3) * k)))
+    k = DPI / 72; x0, t, x1, b = r.value_box; out = []; x1 = min(x1 + 5, x1 + r.room * .5)  # never into the next word: the edge of an "m" looks like a 1
+    c = img.crop((max(0, int((x0 - 4) * k)), max(0, int((t - 3) * k)), int(x1 * k), int((b + 3) * k)))
     for size, psm, pad in ((2, 7, 40), (3, 8, 60), (1.5, 6, 60)):
         z = ImageOps.expand(ImageOps.autocontrast(c.resize((int(c.width * size), int(c.height * size)), Image.LANCZOS)), pad, 255)
         v = "".join(w[11].strip() for w in tess(z, psm, ("-c", "tessedit_char_whitelist=0123456789.<>")) if len(w) == 12 and w[11].strip()).strip(".")
@@ -62,6 +63,13 @@ def sex_of(lines: list[str]) -> str | None:
     if re.search(r"\b(?:mrs|ms|miss|smt|kumari)\b", names, re.I): return "female"
     return "male" if re.search(r"\b(?:mr|shri)\b", names, re.I) else None
 
+def halves(ws: list[Word]):
+    """Two tables side by side are read one after the other."""
+    for l in lines_of(ws):
+        for k in range(2, len(l) - 1):
+            if len(l) >= 6 and l[k].x0 > 200 and l[k].x0 - l[k - 1].x1 > 12 and re.match(HEAD["name"], l[k].t, re.I) and header_of(l[:k]) and header_of(l[k:]): x = l[k].x0 - 6; return [w for w in ws if w.x0 < x], [w for w in ws if w.x0 >= x]
+    return ws, None
+
 def read_file(data: bytes, progress=lambda a, b: None) -> dict:
     """Returns rows, page counts, sex and age (needed to pick a printed range), and small row pictures for picture pages."""
     imgs: dict[int, Image.Image] = {}; texts: dict[int, list[Word]] = {}
@@ -73,8 +81,8 @@ def read_file(data: bytes, progress=lambda a, b: None) -> dict:
         for i, p in enumerate(pdf.pages):
             try: ws = [Word(w["text"].replace("Â", ""), w["x0"], w["x1"], w["top"], w["bottom"]) for w in p.dedupe_chars().extract_words(x_tolerance=1.6, keep_blank_chars=False)]
             except Exception: ws = []
-            if len(ws) >= 25: texts[i + 1] = ws
-            elif p.images or len(p.curves) > 50: imgs[i + 1] = doc[i].render(scale=DPI / 72).to_pil().convert("L")
+            if len(ws) >= 25 and sum("(cid:" in w.t for w in ws) * 5 < len(ws): texts[i + 1] = ws
+            elif p.images or len(p.curves) > 50 or ws and "(cid:" in " ".join(w.t for w in ws): imgs[i + 1] = doc[i].render(scale=DPI / 72).to_pil().convert("L")
             p.close()
     else:
         try: im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("L")
@@ -85,7 +93,7 @@ def read_file(data: bytes, progress=lambda a, b: None) -> dict:
     seen = {}
     def one(i): seen[i] = ocr_words(imgs[i]); tick()
     with ThreadPoolExecutor(max(1, os.cpu_count() or 1)) as ex: list(ex.map(one, imgs))
-    rows, carry, who, cols, todo = [], None, {"sex": None, "age": None}, [], []
+    rows, carry, who, cols, todo, pages = [], None, {"sex": None, "age": None}, [], [], []
     for i in range(1, n + 1):
         ws, src = (texts[i], "text") if i in texts else (seen.get(i), "ocr")
         if not ws: continue
@@ -93,7 +101,9 @@ def read_file(data: bytes, progress=lambda a, b: None) -> dict:
         t = " ".join(w.t for w in ws)
         if not who["sex"] and i <= 3: who["sex"] = sex_of([" ".join(w.t for w in l) for l in lines_of(ws)[:40]])
         if not who["age"] and (m := re.search(r"\b(\d{1,3})\s*(?:/|y(?:ea)?rs?|years)\b", t[:900], re.I)) and 0 < int(m[1]) < 110: who["age"] = int(m[1])
-        r, carry = rows_of(ws, i, src, carry); rows += r
+        before = dict(carry or {"sec": "", "spec": "blood", "col": None}); left, right = halves(ws); r, carry = rows_of(left, i, src, carry); rows += r
+        if right: r2, _ = rows_of(right, i, src, dict(before)); r = r + r2; rows += r2
+        pages.append((i, ws, src, before, bool(carry.get("seen_header"))))
         if carry.get("seen_header"): cols.append(carry["col"])
         elif not r and re.search(r"\d", t): todo.append((i, ws, src, dict(carry)))
     # A page whose heading could not be read often shares its columns with another page of the same report
@@ -101,9 +111,11 @@ def read_file(data: bytes, progress=lambda a, b: None) -> dict:
         guess = infer_columns(ws)
         if not guess: rows += free_rows(ws, i, src, c); continue
         guess = next((k for k in cols if abs(k["value"][0] - guess["value"][0]) < 30 and abs(k["range"][0] - guess["range"][0]) < 40), guess); r, _ = rows_of(ws, i, src, c, force=guess); rows += r if len(r) >= 3 else free_rows(ws, i, src, c)
-    rows.sort(key=lambda r: r.page)
+    rows = complete(rows, pages); rows.sort(key=lambda r: r.page)
     o = [r for r in rows if r.source == "ocr"]
+    for r in o:
+        if r.value_box: r.room = max(0, min((w.x0 - r.value_box[2] for w in seen[r.page] if w.x0 > r.value_box[2] - 1 and abs(w.cy - (r.value_box[1] + r.value_box[3]) / 2) < 6), default=10))
     with ThreadPoolExecutor(max(1, os.cpu_count() or 1)) as ex:
         for r, z in zip(o, ex.map(lambda r: reread(imgs[r.page], r), o)): r.reread = z
-    pics = {id(r): crop(imgs[r.page], r) for r in o if r.layout == "table"}
+    pics = {id(r): crop(imgs[r.page], r) for r in o if r.layout != "card"}
     return {"rows": rows, "pages": n, "text_pages": len(texts), "picture_pages": len(imgs), "pics": pics, **who}

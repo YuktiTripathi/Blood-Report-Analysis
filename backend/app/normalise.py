@@ -7,6 +7,7 @@ Rules of this file:
 """
 from __future__ import annotations
 import json, re, difflib
+from functools import lru_cache
 from pathlib import Path
 from .rows import Row, RANGELIKE
 
@@ -21,20 +22,31 @@ NAMES = {(r["specimen"], tidy(n)): r["key"] for r in REG for n in r["names"]}
 URINE_TOO = re.compile(r"creatinine|albumin|protein|calcium|sodium|potassium|chloride|uric|urea|phosph|magnesium|cortisol|glucose|sugar|bilirubin|rbc|wbc|red blood|leu[ck]ocyte|blood|urobil|\bph\b|volume|colou?r|others|appearance|casts?|crystals?")
 EXTRA = re.compile(r"\b(serum|plasma|whole blood|blood|calculated|calc|direct|method|by|hplc|clia|eclia|cmia|elisa|automated|quantitative|spectrophotometry|total)\b")
 
-def match(name: str, specimen: str, unit: str = "") -> tuple[str | None, str | None]:
+# Words in brackets that make it a different test. "Testosterone (Free)" must never become testosterone.
+OTHER_TEST = re.compile(r"\b(free|pp|post\w*|random|ratio|absolute|abs|ioni[sz]ed|1 ?25|24|spot|clearance|reverse|corrected|bioavailable|indirect|direct|conjugated|unconjugated|antibod\w*|igg|igm|isoenzyme|challenge|stimulated)\b")
+def spelled(t: str) -> str: return re.sub(r"\b(?:[a-z] ){1,5}[a-z]\b", lambda m: m[0].replace(" ", ""), t)  # "m c v" is mcv, "s g o t" is sgot
+def keys(name: str, specimen: str) -> list[str]:
+    inner = re.findall(r"\(([^)]+)\)", name); tries = [name] + ([re.sub(r"\(.*?\)", " ", name)] if not any(OTHER_TEST.search(tidy(z)) for z in inner) else []) + inner; got = []
+    for t in tries:
+        t = tidy(t)
+        for z in (t, spelled(t), re.sub(r"^(s|sr|serum|plasma) | (serum|plasma)$", "", spelled(t)) if specimen == "blood" else t):
+            if k := NAMES.get((specimen, z)): got.append(k); break
+    return got
+def known(name: str, specimen: str, unit: str = "") -> str | None: return match(name, specimen, unit, False)[0]
+
+@lru_cache(20000)
+def match(name: str, specimen: str, unit: str = "", suggest: bool = True) -> tuple[str | None, str | None]:
     """Returns (biomarker key, None) or (None, a suggestion for a person to approve)."""
     if re.search(r"/\s*(hpf|lpf)|per field", unit, re.I) or re.search(r"\burin", name, re.I): specimen = "urine"
-    tries = [name, re.sub(r"\(.*?\)", " ", name)] + re.findall(r"\(([^)]+)\)", name); got = []
-    for t in tries:
-        k = NAMES.get((specimen, tidy(t)))
-        if k: got.append(k)
+    name = re.sub(r"^\d{1,3}[.)]?\s+(?=[A-Za-z]{2})", "", name) if not keys(name, specimen) else name; got = keys(name, specimen)
     if not got and not URINE_TOO.search(tidy(name)):
         # A section heading can be missed. A name that exists on one side only, such as "vitamin d" or "pus cells", is still certain.
-        other = "blood" if specimen == "urine" else "urine"; got = [k for t in tries if (k := NAMES.get((other, tidy(t))))]
+        other = "blood" if specimen == "urine" else "urine"; got = keys(name, other)
     if got: return (got[0], None) if len(set(got)) == 1 or got[0] == NAMES.get((specimen, tidy(name))) else (None, None)
     if specimen == "blood":
-        k = NAMES.get((specimen, tidy(EXTRA.sub(" ", tidy(tries[1]))))) if re.search(r"\b(serum|plasma)\b", tidy(name)) else None
+        k = NAMES.get((specimen, tidy(EXTRA.sub(" ", tidy(re.sub(r"\(.*?\)", " ", name)))))) if re.search(r"\b(serum|plasma)\b", tidy(name)) and not OTHER_TEST.search(tidy(name)) else None
         if k: return k, None
+    if not suggest: return None, None
     near = difflib.get_close_matches(tidy(name), [n for s, n in NAMES if s == specimen], 1, .84)
     return None, NAMES[(specimen, near[0])] if near else None
 
@@ -42,7 +54,8 @@ def match(name: str, specimen: str, unit: str = "") -> tuple[str | None, str | N
 SAME = {"10^3/ul": r"(x?10\^?3|10\*3|10³|k|thou(sands?)?|th|10e3)/(ul|cumm|mm3|cu\.?mm|mcl|mms3|cmm)|10\^9/l|x10\^9/l|10³/µl", "10^6/ul": r"(x?10\^?6|10\*6|10⁶|m|mil[li]?i?o?n?s?|10e6)/(ul|cumm|mm3|cu\.?mm|mcl|mms3|cmm)|x?10\^12/l", "10^5/ul": r"(lakhs?|lacs?)/(ul|cumm|mm3|cu\.?mm|cmm)|x?10\^5/ul",
         "/ul": r"(cells?)?/(ul|cumm|mm3|cu\.?mm|mcl|cmm)", "/hpf": r"(cells)?/?h\.?p\.?f\.?", "mm/hr": r"mm/(1st)?(1)?(hr|h|hour)s?\.?|mm(in|at)?(the)?(end)?(of)?1?(st)?(hr|hour)", "ratio": r"ratio|-|:|index|nil|", "u/l": r"i?u/l(it(re|er)?)?|units?/l", "uiu/ml": r"[uµ]?(i?u)/ml|m[iu]?i?u/l|uiu/ml", "ml/min": r"ml/min(ute)?(/1\.73(m2|m\^2|m²|sqm|sq\.?m)?)?", "meq/l": r"meq/l(it(re|er)?)?|meg/l"}
 def unit_key(u: str) -> str:
-    t = re.sub(r"\s+", "", u.lower()).replace("µ", "u").replace("μ", "u").replace("mcg", "ug").replace("gms", "g").replace("gm/", "g/").replace("litre", "l").replace("liter", "l").replace("meg/dl", "mg/dl").replace("ulu/", "uiu/").replace("creatinine", "").strip("()")
+    t = re.sub(r"\s+", "", u.lower()).replace("×", "x").replace("³", "^3").replace("⁶", "^6"); t = {"gm%": "g/dl", "gms%": "g/dl", "g%": "g/dl", "mg%": "mg/dl", "cumm": "/cumm", "cu.mm": "/cu.mm"}.get(t, t)
+    t = t.replace("µ", "u").replace("μ", "u").replace("mcg", "ug").replace("gms", "g").replace("gm/", "g/").replace("litre", "l").replace("liter", "l").replace("meg/dl", "mg/dl").replace("ulu/", "uiu/").replace("creatinine", "").strip("()")
     if t in ("uu/ml", "micu/ml", "uiu/ml"): return "uiu/ml"
     if t in ("miu/ml", "iu/ml", "u/ml", "iu/l", "uiu/ml", "miu/l"): return {"miu/l": "uiu/ml"}.get(t, t)
     for k, rx in SAME.items():
@@ -91,6 +104,7 @@ def one_range(s: str) -> dict | None:
     return plain(s)
 
 def plain(s: str) -> dict | None:
+    s = re.sub(r"(?<![\d.])\d{1,3}(?:,\d{2,3})*,\d{3}(?![\d,])", lambda m: m[0].replace(",", ""), s)  # 1,50,000 and 150,000 are whole numbers
     s = s.replace("–", "-").replace(",", "") if not re.search(r"\d,\d\d\b(?!\d)", s) else re.sub(r"(?<=\d),(?=\d\d\b)", ".", s.replace("–", "-"))
     a = re.search(r"(?<![\^\d./])(\d+\.?\d*)(?::1)?\s*(?:-|to)\s*(\d+\.?\d*)", s); b = re.search(r"(<=|>=|>\s*/=|<|>|≤|≥|up ?to|below|less than|above|more than)\s*(\d+\.?\d*)", s, re.I)
     if b and (not a or b.start() < a.start()):
@@ -126,6 +140,7 @@ def read_range(text: str, sex: str | None) -> dict:
     if f and m:
         if sex in ("male", "female"): r = one_range((f if sex == "female" else m)[1]); return {**r, "by_sex": True} if r else {"lo": None, "hi": None, "open": False, "many": True}
         return {"lo": None, "hi": None, "open": False, "many": True}
+    if (f or m) and not (f and m) and re.search(r"\b(?:fe)?males?\b", t, re.I) and sex != ("female" if f else "male"): return {"lo": None, "hi": None, "open": False, "many": True}  # only the other sex's range could be read
     return one_range(t) or {"lo": None, "hi": None, "open": False}
 
 # ---------- values ----------
@@ -144,6 +159,9 @@ def settle(r: Row, key: str, others: list[Row]) -> tuple[str, list[str]]:
     if n < 2: why.append("readings_differ")
     rival = [w for w in pool if number(w) != number(best) and w.replace(".", "").strip("<>") == best.replace(".", "").strip("<>") and believable(key, number(w)[0], r.unit) is not False]
     if len(rival) >= n: why.append("decimal_point")
+    first = number(r.value.replace(" ", ""))
+    if not r.value and len({number(v) for v in looks}) > 1 and "readings_differ" not in why: why.append("readings_differ")  # the first look saw nothing, so the others must all agree
+    if first[0] is not None and first != number(best) and not any(number(v) == number(best) for v in seen) and believable(key, first[0], r.unit) is not False and "readings_differ" not in why: why.append("readings_differ")
     return re.sub(r"^([<>])", r"\1 ", best), why
 
 def combine(rows: list[Row], sex: str | None) -> tuple[list[dict], list[dict], list[dict]]:
@@ -162,6 +180,9 @@ def combine(rows: list[Row], sex: str | None) -> tuple[list[dict], list[dict], l
         others = [r for r in g if r is not main]; why: list[str] = []; value = main.value; unit = main.unit or next((r.unit for r in g if r.unit), "")
         if main.source == "ocr" and (reg["kind"] == "number" and (re.search(r"\d", value) or not value)): value, why = settle(main, k, others)
         n, sign = number(value); rng = read_range(main.range_text, sex)
+        if n is None and (two := re.fullmatch(r"(\d+)\s*-\s*(\d+)", value)) and rng["hi"] is not None:  # "8-10" cells: compared only when both ends give the same answer
+            a, b = float(two[1]), float(two[2]); n = b if b <= rng["hi"] else a if a > rng["hi"] else None
+        if main.source == "ocr" and n is not None and believable(k, n, unit) is not True and re.match(r"^[pyj](?=iu|lu|g/)", unit, re.I) and believable(k, n, fixed := "µ" + unit[1:].replace("lU", "IU")): unit = fixed  # a picture reader often takes µ for p
         if k == "hdl" and (u := re.search(r"undesir[^<]*<\s*(\d+)", main.range_text, re.I)): rng = {"lo": float(u[1]), "hi": None, "open": False}
         if rng["lo"] is None and rng["hi"] is None and not rng.get("many"):
             for r in others:
@@ -174,6 +195,7 @@ def combine(rows: list[Row], sex: str | None) -> tuple[list[dict], list[dict], l
             alt = [z for r in others if (z := one_range(r.range_text)) and not reg.get("upper_only") and (z["lo"], z["hi"]) != (rng["lo"], rng["hi"])]
             side = lambda z: (z["lo"] is not None and n < z["lo"], z["hi"] is not None and (n >= z["hi"] if z.get("open") else n > z["hi"]))
             if any(side(z) != side(rng) for z in alt): why.append("two_ranges")
+            if main.unsure and "two_values" not in why: why.append("two_values")
             if believable(k, n, unit) is False and "unbelievable" not in why: why.append("unbelievable")
             std = convert(k, n, unit)
             if std is None and unit and reg.get("believable"): why.append("unit_unknown")

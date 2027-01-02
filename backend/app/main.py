@@ -11,11 +11,12 @@ from .normalise import DATA, REG, combine
 from .read import NotReadable, read_file
 
 app = FastAPI(title="Blood report analysis"); POOL = ThreadPoolExecutor(2); MB = 20; log = logging.getLogger("bloodboard")
-WHY = {"password": "This PDF has a password. Open it with the password your lab sent, save a copy without it, and upload that copy.", "damaged": "This PDF could not be opened. Try downloading it from your lab again.", "too_long": "This PDF has more than 60 pages. Please upload only the lab report.", "type": "Choose a PDF, or a clear photo of the report.", "empty": "We could not find lab results in this file. If it is a photo, take it in good light with the page flat."}
+WHY = {"password": "This PDF has a password. Open it with the password your lab sent, save a copy without it, and upload that copy.", "damaged": "This PDF could not be opened. Try downloading it from your lab again.", "too_long": "This PDF has more than 60 pages. Please upload only the lab report.", "type": "Choose a PDF, or a clear photo of the report.", "empty": "We could not find lab results in this file. If it is a photo, take it in good light with the page flat.",
+       "no_known": "We could read this file, but it has none of the tests BloodBoard explains yet.", "no_picture_reader": "This report is a scan or a photo, and we cannot read pictures right now. Please upload the PDF your lab sent you."}
 
 def analyse(data: bytes, progress=lambda a, b: None) -> tuple[dict, dict, list]:
     d = read_file(data, progress); found, unknown, review = combine(d["rows"], d["sex"])
-    if not found: raise NotReadable("empty")
+    if not found: raise NotReadable("no_known" if unknown else "empty")
     pics = {m["key"]: d["pics"][id(m["_row"])] for m in found if id(m["_row"]) in d["pics"]}
     for m in found: del m["_row"]
     return {"pages": d["pages"], "text_pages": d["text_pages"], "picture_pages": d["picture_pages"], "used_pages": len({p for m in found for p in m["seen_on_pages"]}), "found": found, "unknown": unknown, "sex": d["sex"]}, pics, review
@@ -32,6 +33,7 @@ def work(id_: str, data: bytes):
         body, pics, review = analyse(data, tell); judged = rules.judge(body["found"], body["unknown"])
         store.save_pics(id_, {k: v for k, v in pics.items() if k in judged["ask"]}); store.review(review); store.save(id_, {"state": "ready", **body})
     except NotReadable as e: store.save(id_, {"state": "failed", "message": WHY.get(str(e), WHY["damaged"])})
+    except FileNotFoundError: log.error("the picture reader (Tesseract) is not installed"); store.save(id_, {"state": "failed", "message": WHY["no_picture_reader"]})
     except Exception as e: log.error("reading failed: %s", type(e).__name__); store.save(id_, {"state": "failed", "message": WHY["damaged"]})  # the error text may hold report content, so it is not logged
 
 def get(id_: str) -> dict:

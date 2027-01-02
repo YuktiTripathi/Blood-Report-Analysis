@@ -7,7 +7,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, asdict
 
-FLAG = re.compile(r"^(h|l|hh|ll|high|low|\*+|\(h\)|\(l\)|abnormal)$", re.I)
+FLAG = re.compile(r"^(h|l|hh|ll|high|low|\*+|\(h\)|\(l\)|abnormal|[▲▼↑↓]+)$", re.I)
+def flag_of(t: str) -> str: return "H" if t[0] in "▲↑" else "L" if t[0] in "▼↓" else t
 @dataclass
 class Word:
     t: str; x0: float; x1: float; top: float; bottom: float; conf: float = 100.0
@@ -20,18 +21,20 @@ class Word:
 class Row:
     name: str; value: str; unit: str = ""; range_text: str = ""; flag: str = ""
     section: str = ""; specimen: str = "blood"; page: int = 0; source: str = "text"; layout: str = "table"
-    box: list = field(default_factory=list); value_box: list = field(default_factory=list); conf: float = 100.0; reread: list = field(default_factory=list)
+    box: list = field(default_factory=list); value_box: list = field(default_factory=list); conf: float = 100.0; unsure: bool = False; room: float = 10; reread: list = field(default_factory=list)
     def dict(self): return asdict(self)
 
 NUM = r"[<>≤≥]?\s*=?\s*\d[\d,]*(?:\.\d+)?"
 NUMBER = re.compile(rf"^{NUM}$")
 WORDS = r"negative|positive|normal|nil|absent|present|trace|clear|hazy|slightly|cloudy|turbid|few|many|occasional|none|not|reactive|non-reactive|non|pale|light|dark|straw|yellow|amber|colou?rless|orange|red|brown|acidic|alkaline|detected|seen"
 QUAL = re.compile(rf"^(?:{WORDS})$", re.I)
-HEAD = {"name": r"^(test|tests|investigation|investigations|parameter|parameters|description|testname|examination)$", "value": r"^(result|results|value|values|observed|observation|reading|result,|result\(s\))$",
-        "unit": r"^(unit|units|uom)$", "range": r"^(bio\.?|biological|reference|ref\.?|range|ranges|normal|interval|b\.r\.i\.?)$", "after": r"^(method|methodology|level|status|trends?|remarks?|flag|technology)$"}
-UNITISH = re.compile(r"^(%|[a-zµμ]{0,6}(\^\d+)?/[a-zµμ1.][^\s]*|.*/[a-zµμ].*|fl|f|pg|ratio|index|g|mg|ml|mm|iu|u|x?10[\^*]?\d.*|cells.*|million.*|mill.*|mili.*|thou.*|lakhs?.*|lacs?.*|seconds?|-)$", re.I)
+HEAD = {"name": r"^(test|tests|investigations?\(?s?\)?|analytes?|particulars?|parameter|parameters|description|testname|examination)$", "value": r"^(result|results|value|values|observed|observation|reading|findings?|obtained|result,|result\(s\)|results?/.*)$",
+        "unit": r"^(unit|units|uom)$", "range": r"^(bio\.?|biological|reference|ref\.?|range|ranges|normal|interval|expected|permissible|b\.r\.i\.?)$", "after": r"^(method|methodology|level|status|trends?|remarks?|flag|technology)$"}
+UNITISH = re.compile(r"^(%|[a-zµμ]{0,6}(\^\d+)?/[a-zµμ1.][^\s]*|.*/[a-zµμ].*|fl|f|pg|ratio|index|g|mg|ml|mm|iu|u|x?10[\^*]?\d.*|cells.*|million.*|mill.*|mili.*|thou.*|lakhs?.*|lacs?.*|seconds?|gms?%|g%|mg%|/?cumm|/?cu\.?mm|-)$", re.I)
 NOISE = re.compile(r"\b(patient|customer|barcode|order|visit|collected|referred|report date|registered|address|page|phone|mobile|email|www|http|age|gender|sex|dob|uhid|lab no|sample id|collection|reg no|invoice|bill)\b|\w@\w", re.I)
 MATHS = str.maketrans({"–": "-", "—": "-", "−": "-", "’": "'"})
+
+LABEL = re.compile(r"(?:\bbio\w*\.?\s*|\bnormal\s*|\bref(?:erence|\.)?\s*|\bexpected\s*){1,3}(?:range|interval|int\b|values?|limits?)s?[\s.:\-]*|^ranges?\s*[:\-]+", re.I)
 
 def lines_of(words: list[Word]) -> list[list[Word]]:
     """Words whose middles sit on one height belong to one line."""
@@ -48,13 +51,18 @@ def text(ws) -> str: return re.sub(r"\s+", " ", " ".join(w.t for w in ws)).strip
 
 def header_of(line: list[Word]):
     """Column starts, when this line is a table heading such as: Test Name, Result, Unit, Bio. Ref. Interval, Method."""
-    col = {}
+    col = {}; prev = None; skip = False
     for w in line:
-        t = w.t.lower().strip(":").replace("—", "")
+        t = w.t.lower().strip(":").replace("—", ""); joined = prev is not None and w.x0 - prev.x1 < 8; prev = w
+        if joined and (skip or col.get("range") is not None and last == "range"): continue  # "Normal Value" is one heading, and so is "Previous Result"
+        skip = bool(re.match(r"^(previous|last|past|earlier|old)$", t)); last = None
+        if skip: continue
         for k, rx in HEAD.items():
-            if k not in col and re.match(rx, t): col[k] = w; break
+            if k not in col and re.match(rx, t): col[k] = w; last = k; break
     if "value" in col and "range" in col and ("name" in col or "unit" in col) and len(line) <= 14:
         return {k: (w.x0, w.x1) for k, w in col.items()}
+    if "value" in col and "range" not in col and "name" in col and col["name"].x0 < col["value"].x0 and ("unit" in col and len(line) <= 8 or len(line) <= 3):
+        return {**{k: (w.x0, w.x1) for k, w in col.items()}, "range": (1e6, 1e6)}  # no range column: the lab prints ranges under each test, or not at all
     return None
 
 OCRFIX = str.maketrans({"]": "1", "|": "1", "l": "1", "I": "1", "O": "0", "o": "0"})
@@ -67,6 +75,12 @@ def split_glued(ws: list[Word]) -> list[Word]:
     out = []; ws = list(ws)
     for k in range(len(ws) - 1, 0, -1):  # "f L" is one unit
         if ws[k].t == "L" and ws[k - 1].t.lower() == "f": ws[k - 1:k + 1] = [Word("fL", ws[k - 1].x0, ws[k].x1, ws[k].top, ws[k].bottom, ws[k].conf)]
+    cut_marks = []
+    for w in ws:  # "▼70.9", "10.8*" and "10.8 L" written as one word
+        m = re.match(r"^([▲▼↑↓*]+)(\d[\d.,]*)$|^(\d[\d.,]*)([▲▼↑↓*]+|[HL]{1,2})$", w.t)
+        if not m: cut_marks.append(w); continue
+        mid = w.x0 + (w.x1 - w.x0) * len(m[1] or m[3]) / len(w.t); cut_marks += [Word(m[1] or m[3], w.x0, mid, w.top, w.bottom, w.conf), Word(m[2] or m[4], mid, w.x1, w.top, w.bottom, w.conf)]
+    ws = cut_marks
     for w in ws:
         m = re.match(r"^([<>≤≥]?=?\d[\d,]*(?:\.\d+)?)(%|[a-zµμ/].*)$", w.t, re.I)
         if m and not re.match(r"^\d+(st|nd|rd|th|x|hr)$", w.t, re.I) and UNITISH.match(m[2]):
@@ -85,7 +99,7 @@ def value_at(ws, col):
         if d < 70 and (best is None or d < best[1]): best = (i, d)
     if best is None: return None
     i = best[0]
-    if i and re.match(r"^[<>≤≥]=?$", ws[i - 1].t): i -= 1
+    if i and re.match(r"^[<>≤≥]=?$", ws[i - 1].t) and ws[i].x0 - ws[i - 1].x1 < 9: i -= 1  # further away it is a colon that was read as >
     j = i + 1
     if re.match(r"^[<>≤≥]=?$", ws[i].t) and j < len(ws): j += 1
     # a number broken in two by the PDF, such as "428.7 4"
@@ -127,31 +141,34 @@ def rows_of(words: list[Word], page: int, source="text", carry=None, force=None)
         if h: col = h; st["col"] = h; st["seen_header"] = True; last = None; body = True; continue
         if col and "swap" in col:
             a, b = col["swap"]; line = sorted((Word(w.t, w.x0 + 1000, w.x1 + 1000, w.top, w.bottom, w.conf) if a <= w.x0 < b else w for w in line), key=lambda w: w.x0)
-        rng = col["range"][0] if col else 1e9; aft = col.get("after", (1e9, 1e9))[0] if col else 1e9
+        rng = col["range"][0] if col else 1e9; aft = col.get("after", (1e9, 1e9))[0] if col else 1e9; ucol = col["unit"][0] if col and "unit" in col and col["unit"][0] > rng else None; mid = None
+        if aft < rng: mid = aft if col and "name" in col and col["name"][1] < aft < col["value"][0] else None; aft = 1e9  # a method printed between the name and the result
         if source == "ocr" and col: line = [Word(digits(w.t), w.x0, w.x1, w.top, w.bottom, w.conf) if w.x0 > col["value"][0] - 25 else w for w in line]
-        left = [w for w in line if w.x0 < rng - 2]; rw = near_words([w for w in line if rng - 2 <= w.x0 < aft - 6]); rt = text(rw)
+        left = [w for w in line if w.x0 < rng - 2]; rw = near_words([w for w in line if rng - 2 <= w.x0 < min(aft - 6, ucol - 2 if ucol else 1e9)]); rt = text(rw)
         v = value_at(left, col) if col else None
         if v is None or not col:
             sec, spec, hit = section_state(raw, st["sec"], st["spec"])
             if hit: st["sec"], st["spec"] = sec, spec; last = None; body = body or (bool(col) and "sample type" not in text(raw).lower()); continue
         if not col: continue
         t = text(line)
-        if re.match(r"^(comments?|notes?|interpretation|references?|disclaimer|methodology)\s*:", t, re.I): last = None; body = False; continue
+        if re.match(r"^(comments?|notes?|interpretation|clinical significance|references?|disclaimer|methodology)\s*:", t, re.I): last = None; body = False; continue
         if NOISE.search(t): last = None; continue
         if v is None and source == "ocr" and RANGELIKE.search(rt) and re.search(r"\d", rt) and any(w.x1 < col["value"][0] for w in left):
             # the range is there but the value could not be read: keep the row, so that it is asked about and never lost
             nm = [w for w in left if w.x1 < col["value"][0] - 2]; un = [w for w in left if w.x0 > col["value"][1] + 2]; x0 = col["value"][0] - 4; x1 = max(col["value"][1] + 6, x0 + 30)
             out.append(Row(name=clean_name(text(nm)), value="", unit=text(un) if unit_ok(text(un)) else "", range_text=rt, section=st["sec"], specimen=st["spec"], page=page, source=source, box=[min(w.x0 for w in line), min(w.top for w in line), max(w.x1 for w in line), max(w.bottom for w in line)], value_box=[x0, min(w.top for w in nm), x1, max(w.bottom for w in nm)], conf=0)); last = None; continue
         if v is None:
-            if last is not None and line[0].x0 > rng - 12 and line[0].top - last_bottom < 14:
+            if last is not None and line[0].x0 > rng - 12 and line[0].top - last_bottom < (22 if re.match(r"^\(?(fe)?males?\b", line[0].t, re.I) else 14):
                 last.range_text = (last.range_text + " " + text([w for w in line if w.x0 < aft - 4])).strip(); last_bottom = line[0].bottom
             continue
         i, j = v; name_w, rest = left[:i], left[j:]; flag = ""; unit_w = []
         for w in rest:
-            if FLAG.match(w.t): flag = w.t
+            if FLAG.match(w.t): flag = flag_of(w.t)
             else: unit_w.append(w)
         # Some labs print the flag before the value: "Haemoglobin  L 10.5". It is a flag, not part of the name.
-        if not flag and len(name_w) > 1 and FLAG.match(name_w[-1].t): flag = name_w[-1].t; name_w = name_w[:-1]
+        if not flag and len(name_w) > 1 and FLAG.match(name_w[-1].t): flag = flag_of(name_w[-1].t); name_w = name_w[:-1]
+        if mid: name_w = [w for w in name_w if w.x0 < mid - 4]
+        if ucol and not unit_w: unit_w = near_words([w for w in line if w.x0 >= ucol - 12 and w not in rw])
         unit = text(unit_w).strip(" -—=:"); vw = left[i:j]; val = parse_value(vw); numeric = bool(re.search(r"\d", val))
         if numeric and unit and not unit_ok(unit):
             if source == "ocr" and RANGELIKE.search(rt): unit = ""
@@ -159,8 +176,11 @@ def rows_of(words: list[Word], page: int, source="text", carry=None, force=None)
         if not numeric and (unit.strip(" -—=.") or rt.strip(" -—=.:") and not RANGELIKE.search(rt)): 
             if not re.match(r"^[A-Za-z ]{1,6}$", unit): last = None; continue
             val = re.sub(r"\s+", " ", val + " " + unit); unit = ""
-        strict = bool(RANGELIKE.search(rt)) and (bool(unit) or not numeric)
+        strict = bool(RANGELIKE.search(rt)) and (bool(unit) or not numeric) or rng > 1e5 and numeric and bool(unit) and vw[0].x0 < col["value"][1] and len(name_w) < 9
         if not body and not strict: last = None; continue
+        for c in range(1, len(name_w)):  # an older result printed between the name and this result
+            if NUMBER.match(name_w[c].t) and name_w[c].x0 - name_w[c - 1].x1 > 14: name_w = name_w[:c]; break
+        if len(name_w) > 1 and re.match(r"^\d{1,3}[.)]?$", name_w[0].t) and name_w[1].x0 - name_w[0].x1 > 1.5 and re.match(r"^(?!oh\b|hydroxy)[a-z]", name_w[1].t, re.I): name_w = name_w[1:]  # the serial number
         name = clean_name(text(name_w)) or wrapped_name(L, n, col, line)
         if not name or len(name) > 80 or not re.search(r"[a-z]", name, re.I) or re.match(r"^(\W*\d|end of|page|less |more |greater |above |below |up ?to )", name, re.I): last = None; continue
         last = Row(name=name, value=val, unit=unit, range_text=rt, flag=flag, section=st["sec"], specimen=st["spec"], page=page, source=source,
@@ -216,9 +236,17 @@ def wrapped_name(L, n, col, line):
             if near and not others: parts.append(text(ws))
     return clean_name(" ".join(parts)) if parts else ""
 
+def join_label(l):
+    """"Normal range:" is one label, and the card starts where it starts."""
+    l = list(l)
+    for i in range(len(l) - 1, 0, -1):
+        if re.match(r"^range:$", l[i].t, re.I):
+            while i and re.match(r"^(normal|reference|ref\.?|biological|bio\.?)$", l[i - 1].t, re.I) and l[i].x0 - l[i - 1].x1 < 9: l[i - 1:i + 1] = [Word(l[i].t, l[i - 1].x0, l[i].x1, l[i].top, l[i].bottom, l[i].conf)]; i -= 1
+    return l
+
 def card_rows(L, page, source, spec0):
     """Summary pages with cards: a name, a value under it, and "Range:" under that. Used to confirm the tables."""
-    labels = [(n, i) for n, l in enumerate(L) for i, w in enumerate(l) if re.match(r"^range:$", w.t, re.I)]
+    L = [join_label(l) for l in L]; labels = [(n, i) for n, l in enumerate(L) for i, w in enumerate(l) if re.match(r"^range:$", w.t, re.I)]
     heads = [(n, sp) for n, l in enumerate(L) for _, sp, hit in [section_state(l, "", spec0)] if hit]
     out = []
     for n, i in labels:

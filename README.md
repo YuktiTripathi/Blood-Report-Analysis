@@ -113,7 +113,7 @@ python -m app.names add "vitamin b 12 level" b12      # a person approves the ma
 
 | Path | What it holds |
 |---|---|
-| `backend/app/read.py`, `rows.py` | Steps 1 and 2 |
+| `backend/app/read.py`, `rows.py`, `find.py` | Steps 1 and 2 |
 | `backend/app/normalise.py` | Step 3 |
 | `backend/app/rules.py` | Step 4 |
 | `backend/app/advice.py` | Step 5: borderline, thali, action plan |
@@ -158,6 +158,8 @@ How it is built: React puts the screens on the page once, and the code in `board
 ```bash
 cd backend && pytest
 ```
+
+13 made-up lab layouts (`tests/labs.py`) are read as PDFs and as scans, so the reader does not depend on one lab. `find.py` finds a result by the name of the test when the table heading is missing or new. To cover a new layout, add it to `tests/labs.py` first.
 
 Two real reports (Tata 1mg, and a scanned Dr Lal PathLabs report) are compared value by value. They hold names, so they are **not in this repo**. Set `REAL_REPORTS` to a folder with `tata_1mg.pdf` and `dr_lal.pdf` to run those two tests. **Never commit a real report.**
 
